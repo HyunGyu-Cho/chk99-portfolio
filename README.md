@@ -12,7 +12,7 @@
 | 경로 | 내용 |
 |---|---|
 | `/` | 소개, 대표 프로젝트, 문제 해결 기록, 진행 중인 프로젝트, 기술 노트, 교육 및 활동, 연락처 |
-| `/projects/` | 프로젝트 목록과 상세 (DonWorry · Proofy · CakeShop) |
+| `/projects/` | 대표 프로젝트(DonWorry · Proofy · CakeShop) 상세와 기타 프로젝트 목록 |
 | `/notes/` | 기술 노트 목록 (검색 · 분야 필터)과 상세 |
 
 **대표 프로젝트**
@@ -51,7 +51,7 @@ src/
 │   ├── projects/        프로젝트 상세 (MDX)
 │   └── notes/           기술 노트 (MDX)
 ├── content.config.ts    콘텐츠 스키마와 노트 분야
-├── data/                문제 해결 기록, 진행 중인 프로젝트, 교육 및 활동
+├── data/                문제 해결 기록, 진행 중인 프로젝트, 교육 및 활동, 기타 프로젝트
 ├── layouts/             공통 · 프로젝트 · 노트 레이아웃
 ├── pages/               라우트 (/, /projects, /notes, 404)
 ├── styles/              전역 스타일, 본문(prose) 스타일

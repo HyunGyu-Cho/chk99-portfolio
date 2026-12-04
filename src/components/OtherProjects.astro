@@ -1,0 +1,44 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import { otherProjects } from "../data/otherProjects";
+---
+
+<section class="mt-24 border-t border-border pt-20 md:mt-32 md:pt-28" aria-labelledby="other-projects-title">
+  <SectionHeading
+    id="other-projects-title"
+    eyebrow="Other Projects"
+    title="기타 프로젝트"
+    description="대표 프로젝트 외에 개인적으로 진행한 프로젝트입니다."
+  />
+
+  <ul class="border-t border-border" data-reveal-group>
+    {otherProjects.map((item) => (
+      <li
+        class="grid gap-2 border-b border-border px-3 py-6 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
+        data-reveal
+      >
+        <span class="meta !text-xs">{item.period}</span>
+        <span>
+          <span class="block text-xl font-semibold tracking-[-0.02em]">{item.title}</span>
+          <span class="mt-1 block text-[15px] leading-relaxed text-foreground-2">{item.description}</span>
+          <span class="meta mt-2 block !text-xs">{item.stack.join(" · ")}</span>
+        </span>
+        <span class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold md:justify-end">
+          {item.links.map((link) => (
+            <a
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+              class="link-underline"
+            >
+              {link.label}
+              <span class:list={["arrow", !link.external && "arrow-right"]} aria-hidden="true">
+                {link.external ? "↗" : "→"}
+              </span>
+            </a>
+          ))}
+        </span>
+      </li>
+    ))}
+  </ul>
+</section>
