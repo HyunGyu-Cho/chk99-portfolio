@@ -1,0 +1,267 @@
+---
+title: "Spring Modulith로 모듈 경계 설계하기"
+description: "결제·FDS·조사 모듈 사이의 양방향 의존을 공개 Interface와 이벤트로 나누고, 그 경계를 테스트로 지키는 방법"
+category: "Backend"
+tags:
+  - Spring Modulith
+  - Modular Monolith
+  - Event
+  - DonWorry
+publishedAt: "2026-10-19"
+draft: false
+---
+
+> 이 글은 DonWorry 구현 초기, 모듈 간 통신 방식을 정하던 시점에 정리했습니다.
+> 본문의 코드는 설계 의도를 설명하기 위한 예시입니다.
+
+## 1. 배경
+
+DonWorry는 6명이 약 4주 동안 만든 결제·이상거래 탐지 플랫폼입니다.
+쇼핑몰(CakeShop)과 연동되는 PG 역할을 하며,
+결제가 들어오면 자체 FDS가 위험 점수를 매겨 정상·보류·거절로 나눕니다.
+
+- **Backend**: Spring Boot, Spring Data JPA, Spring Modulith
+- **Database**: MariaDB, Flyway
+- **Frontend**: React, TypeScript
+- **AI Server**: FastAPI
+- **검증**: JUnit, ArchUnit, GitHub Actions, Docker
+
+기획 단계에서 가장 먼저 고민한 것은 업무 영역을 어떻게 나눌지였습니다.
+Payment, FDS, Investigation, Settlement를 한 애플리케이션에 두더라도
+서로의 내부 구현을 자유롭게 참조하기 시작하면,
+시간이 지날수록 바꾸기 어려운 코드가 됩니다.
+
+## 2. 왜 MSA가 아니라 Modular Monolith인가
+
+MSA는 서비스 분리의 장점과 함께 운영 부담을 가져옵니다.
+
+- 서비스별 배포·실행 환경 관리
+- 서비스 간 HTTP 호출과 네트워크 장애 처리
+- 분산 트랜잭션과 데이터 정합성
+- 서비스 간 계약 변경과 통합 테스트
+- 모니터링과 장애 추적
+
+6명이 4주 안에 핵심 금융 업무를 구현하고 검증해야 하는 상황에서
+이 비용은 프로젝트의 본래 목표를 방해한다고 판단했습니다.
+
+Modular Monolith는 **하나로 배포하되, 내부를 독립된 업무 모듈로 나누는** 방식입니다.
+
+| 모듈 | 책임 |
+|---|---|
+| Identity | 인증, 사용자, 가맹점, 접근 권한 |
+| Payment | 결제 요청, 결제 상태, 모의 카드 승인 |
+| FDS | 위험 평가 규칙, 점수, 경보 |
+| Investigation | 조사 Case, 보안직원 판정, AI 보고서 연계 |
+| Settlement | 매입, 정산, 환불, 자금 관리 |
+
+다만 패키지를 나눴다고 경계가 지켜지지는 않습니다.
+Java에서는 다른 패키지의 public 클래스에 쉽게 접근할 수 있어서,
+편의상 다른 모듈의 Repository나 Service를 주입받는 순간 경계가 무너집니다.
+
+## 3. Spring Modulith가 하는 일
+
+Spring Modulith는 독립 서비스를 만들어 주는 도구가 아니라,
+**한 애플리케이션 안의 모듈 경계를 명확히 하고 계속 검증하게 해 주는 도구**입니다.
+
+1. **모듈 식별** — 기본 패키지의 직접 하위 패키지를 모듈로 인식합니다.
+2. **의존 검증** — `ApplicationModules.verify()`로 순환 의존,
+   다른 모듈 내부 구현 접근, 허용하지 않은 의존을 검사합니다.
+3. **이벤트 협력** — 트랜잭션 이벤트 리스너와
+   Event Publication Registry로 이벤트 발행·처리 상태를 관리합니다.
+
+## 4. 실제 문제: Payment와 Investigation의 양방향 의존
+
+결제가 들어오면 Payment가 FDS에 위험 평가를 요청하고,
+FDS는 점수에 따라 ALLOW·HOLD·DENY로 나눕니다.
+문제는 HOLD입니다. HOLD 거래는 Investigation에서 Case에 연결하고,
+보안직원의 판정을 받아야 합니다.
+
+서비스를 직접 호출하면 이렇게 되기 쉽습니다.
+
+```java
+// Payment → Investigation
+public class PaymentService {
+    private final CaseService caseService;
+
+    public void holdPayment(Long paymentId) {
+        caseService.attachOrCreateCase(paymentId);
+    }
+}
+
+// Investigation → Payment
+public class CaseService {
+    private final PaymentService paymentService;
+
+    public void rejectPayment(Long paymentId) {
+        paymentService.reject(paymentId);
+    }
+}
+```
+
+```text
+Payment ──────────▶ Investigation
+        ◀──────────
+```
+
+Bean 순환 주입 오류를 우회하더라도, 의존 방향이 양쪽이라는 사실은 남습니다.
+한쪽의 변경이 다른 쪽에 계속 영향을 줍니다.
+
+## 5. 해결: 즉시 결과가 필요하면 Interface, 일어난 사실은 이벤트
+
+모든 통신을 이벤트로 바꿀 필요는 없습니다.
+기준을 이렇게 세웠습니다.
+
+- **즉시 결과가 필요한 요청** → 상대 모듈이 공개한 Java Interface
+- **이미 일어난 업무 사실의 전달** → 이벤트
+
+### Payment → Investigation: 공개 Interface
+
+HOLD 결제는 반드시 Case에 연결돼야 하고,
+Payment는 성공 여부와 Case ID를 바로 알아야 합니다.
+
+```java
+public interface CaseService {
+    CaseLinkResult attachOrCreateCase(CaseLinkRequest request);
+}
+```
+
+Payment는 Investigation의 Repository나 Entity를 직접 보지 않습니다.
+Investigation이 내부 조회 방식을 바꿔도 공개 계약이 유지되면 Payment는 영향을 덜 받습니다.
+
+### Investigation → Payment: 이벤트
+
+보안직원이 REJECT 또는 RELEASE를 결정하면,
+Investigation은 판정을 저장한 뒤 이벤트를 발행합니다.
+
+```java
+public record CaseDecisionMade(
+    String eventId, Long caseId, Long paymentId,
+    String decision, String reason
+) {}
+
+@Service
+public class CaseDecisionService {
+    private final ApplicationEventPublisher publisher;
+
+    @Transactional
+    public void decide(DecisionCommand command) {
+        // 직원 권한·결제별 중복 판정 검증, 판정 이력 저장
+        publisher.publishEvent(new CaseDecisionMade(
+            command.eventId(), command.caseId(), command.paymentId(),
+            command.decision(), command.reason()));
+    }
+}
+
+@Component
+public class CaseDecisionListener {
+    private final PaymentService paymentService;
+
+    @ApplicationModuleListener
+    void on(CaseDecisionMade event) {
+        paymentService.applyDecision(event);
+    }
+}
+```
+
+Investigation은 Payment의 Service를 알 필요가 없어집니다.
+그렇다고 두 모듈이 완전히 독립적인 것은 아닙니다.
+Payment는 이벤트의 타입과 의미를 알아야 하므로 **이벤트 계약을 통한 결합은 남습니다.**
+목표는 결합을 없애는 것이 아니라, **결합의 방향과 범위를 관리하는 것**이었습니다.
+
+## 6. 경계를 테스트로 지킨다
+
+규칙을 문서로만 두면, 누군가 필요하다는 이유로
+다른 모듈의 Repository를 주입받는 순간 경계가 무너집니다.
+
+```java
+class ModularityTest {
+    @Test
+    void verifiesModuleStructure() {
+        ApplicationModules.of(DonWorryApplication.class).verify();
+    }
+}
+```
+
+이 테스트를 CI에 연결하면 순환 의존, 다른 모듈 내부 접근,
+허용하지 않은 의존을 PR 단계에서 발견할 수 있습니다.
+Controller → Service → Repository 같은 계층 규칙은 ArchUnit으로 보강합니다.
+Spring Modulith의 검증도 ArchUnit 기반이라, 같은 규칙을 중복으로 쓰지 않고 필요한 부분만 더합니다.
+
+다만 구조 검증은 업무 규칙을 증명하지 않습니다.
+"RELEASE가 중복 카드 승인을 일으키면 안 된다"는 별도의 단위·통합 테스트가 필요합니다.
+
+## 7. 이벤트를 쓰면 장애도 해결될까
+
+**의존을 이벤트로 나누는 것과, 이벤트 처리가 안전한 것은 다른 문제**입니다.
+
+1. 보안직원이 HOLD 결제를 RELEASE합니다.
+2. Investigation이 판정을 저장하고 이벤트를 발행합니다.
+3. Payment가 모의 카드 승인을 요청하다 오류가 납니다.
+4. 같은 이벤트가 다시 처리될 수 있습니다.
+
+다시 처리할 때마다 승인 요청을 새로 만들면 **중복 승인**이 생깁니다.
+
+- **Event Publication Registry** — 이벤트 발행 기록을 업무 트랜잭션과 함께 저장하고,
+  리스너 완료 여부를 추적합니다. 다만 등록만 한다고 자동 재처리되지는 않으며,
+  재처리 정책은 따로 구성하고 검증해야 합니다.
+- **멱등성** — `eventId`(같은 판정의 중복 구분), `paymentId`(판정 대상),
+  `requestKey`(승인 요청 중복 방지)로 같은 RELEASE를 두 번 받아도 승인은 한 번만 일어나게 합니다.
+  DB UNIQUE 제약, 상태 전이 조건, 기존 승인 결과 재조회가 함께 필요합니다.
+
+이벤트 전달은 프레임워크가 돕지만, **업무 멱등성은 애플리케이션의 책임**입니다.
+
+## 8. 한계
+
+- 여전히 하나의 프로세스입니다. 한 모듈의 자원 고갈은 다른 모듈에도 영향을 줍니다.
+- 같은 DB를 쓰므로 데이터 소유권을 관리하지 않으면 서로의 테이블을 직접 수정할 수 있습니다.
+- 이벤트로 통신해도 상태 전이, 실패 복구, 트랜잭션 경계는 따로 설계해야 합니다.
+- 구조 검증은 FDS 점수나 승인 로직이 맞다는 것을 증명하지 않습니다.
+
+## 9. 정리
+
+패키지를 나누는 것보다 **모듈 사이의 관계를 어떻게 제한할지**가 더 중요했습니다.
+즉시 응답이 필요한 호출은 공개 Interface로, 직원의 최종 판정은 이벤트로 전달하고,
+그 구조가 무너지지 않도록 모듈 검증을 CI에 연결했습니다.
+
+좋은 아키텍처는 한 번 설계하고 끝나는 구조가 아니라,
+**개발하는 동안에도 원칙이 지켜지는지 계속 확인할 수 있는 구조**여야 합니다.
+
+## 10. 최종 구현에서는 방향이 바뀌었다
+
+이 글을 쓴 뒤 실제 구현에서는 두 방향의 통신 방식이 **서로 반대로** 정리됐습니다.
+
+| 방향 | 이 글의 설계 | 최종 구현 |
+|---|---|---|
+| Payment → Investigation (HOLD 연결) | Investigation의 공개 Interface 호출 | Payment가 `PaymentHeld` 이벤트 발행, Investigation의 `PaymentHeldListener`가 수신해 Case 생성·병합 |
+| Investigation → Payment (판정 후 조치) | `CaseDecisionMade` 이벤트 발행 | 판정 커밋 후 Payment의 공개 Interface `PaymentActionRequester` 호출, 최종 결과는 `PaymentActionResult` 이벤트로 회신 |
+
+```text
+Payment ── PaymentHeld · PaymentActionResult (이벤트) ──▶ Investigation
+Payment ◀── PaymentActionRequester (payment.api 공개 Interface) ── Investigation
+```
+
+그 결과 코드 의존은 **Investigation → Payment의 공개 API 한 방향**만 남았습니다.
+Payment는 자기 `api` 패키지에 이벤트를 발행할 뿐 Investigation을 알지 못합니다.
+`payment.api`는 `@NamedInterface("api")`로 다른 모듈에 공개하는 범위를 제한합니다.
+
+7절에서 다룬 안전장치도 실제 코드에 들어갔습니다.
+
+- `PaymentHeldListener`는 발행 트랜잭션이 커밋된 뒤에 받아, 롤백된 결제로 Case를 만들지 않습니다.
+- 처리에 실패하면 이벤트가 `EVENT_PUBLICATION`에 미완료로 남고, 재전달돼도 같은 결제는 한 번만 연결됩니다.
+- `PaymentActionResultListener`는 같은 결과가 다시 오거나 늦게 와도 한 번만 반영합니다.
+
+그리고 `ModularityTests`가 `ApplicationModules.verify()`로 모듈 경계·순환·허용되지 않은 방향의 의존을 검사합니다.
+
+"즉시 결과가 필요하면 Interface, 일어난 사실은 이벤트"라는 기준은 그대로였습니다.
+다만 **어느 쪽이 즉시 결과가 필요한가**에 대한 판단이 구현 과정에서 바뀌었습니다.
+HOLD는 Payment가 기다릴 필요가 없는 사실 통지가 됐고,
+금융 조치는 Investigation이 접수 결과를 바로 알아야 하는 요청이 됐습니다.
+
+> 참고: DonWorry ADR-0023(결제 보류 이벤트 계약), ADR-0027(결제 조치)
+
+## 참고 자료
+
+- Spring Modulith — Verifying Application Module Structure
+- Spring Modulith — Working with Application Events
+- [DonWorry 프로젝트](/projects/donworry/)
+- [처음 쓴 글 — Techtaurant](https://techtaurant.com/posts/01a15543-818b-73c9-b4ed-36c8539ced15)
