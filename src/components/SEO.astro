@@ -1,0 +1,144 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  type = "website",
+  noindex = false
+} = Astro.props;
+
+const siteName = "CHK99";
+
+const siteURL =
+  Astro.site ?? new URL("https://chk99.cloud");
+
+const canonicalURL = new URL(
+  Astro.url.pathname,
+  siteURL
+);
+
+const pageTitle =
+  title === "Home"
+    ? "CHK99 | Backend & AI Engineering"
+    : `${title} | ${siteName}`;
+
+const socialImage = image
+  ? new URL(image, siteURL)
+  : undefined;
+---
+
+<!-- Basic SEO -->
+
+<title>{pageTitle}</title>
+
+<meta
+  name="description"
+  content={description}
+/>
+
+<meta
+  name="author"
+  content="조현규"
+/>
+
+<meta
+  name="robots"
+  content={noindex
+    ? "noindex, follow"
+    : "index, follow"}
+/>
+
+{!noindex && (
+  <link
+    rel="canonical"
+    href={canonicalURL.href}
+  />
+)}
+
+<!-- Open Graph -->
+
+<meta
+  property="og:title"
+  content={pageTitle}
+/>
+
+<meta
+  property="og:description"
+  content={description}
+/>
+
+<meta
+  property="og:type"
+  content={type}
+/>
+
+<meta
+  property="og:url"
+  content={canonicalURL.href}
+/>
+
+<meta
+  property="og:site_name"
+  content={siteName}
+/>
+
+<meta
+  property="og:locale"
+  content="ko_KR"
+/>
+
+{socialImage && (
+  <meta
+    property="og:image"
+    content={socialImage.href}
+  />
+)}
+
+<!-- Twitter / X -->
+
+<meta
+  name="twitter:card"
+  content={socialImage
+    ? "summary_large_image"
+    : "summary"}
+/>
+
+<meta
+  name="twitter:title"
+  content={pageTitle}
+/>
+
+<meta
+  name="twitter:description"
+  content={description}
+/>
+
+{socialImage && (
+  <meta
+    name="twitter:image"
+    content={socialImage.href}
+  />
+)}
+
+<!-- Sitemap -->
+
+<link
+  rel="sitemap"
+  href="/sitemap-index.xml"
+/>
+
+<!-- Favicon -->
+
+<link
+  rel="icon"
+  type="image/svg+xml"
+  href="/favicon.svg"
+/>

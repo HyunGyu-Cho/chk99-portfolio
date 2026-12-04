@@ -13,42 +13,235 @@ const navItems = [
 
 <header
   class="sticky top-0 z-50 border-b
-         border-border bg-background/85
+         border-border bg-background/90
          backdrop-blur-xl"
 >
 
-  <div class="mx-auto flex max-w-6xl
-              flex-wrap items-center
-              justify-between gap-4
-              px-6 py-5">
+  <div
+    class="mx-auto flex h-20 max-w-6xl
+           items-center justify-between
+           gap-5 px-5 sm:px-6"
+  >
+
+    <!-- Logo -->
 
     <a
       href="/"
-      class="text-2xl font-bold tracking-tight"
+      class="shrink-0 text-2xl font-bold
+             tracking-tight"
     >
       CHK99<span class="text-accent">.</span>
     </a>
 
+    <!-- Desktop Navigation -->
+
     <nav
       aria-label="Main navigation"
-      class="flex flex-wrap items-center
-             gap-4 md:gap-6"
+      class="hidden items-center
+             gap-6 lg:flex"
     >
 
       {navItems.map((item) => (
         <a
           href={item.href}
           class="text-sm text-muted
-                 transition-colors hover:text-accent"
+                 transition-colors
+                 hover:text-accent"
         >
           {item.label}
         </a>
       ))}
 
+    </nav>
+
+    <!-- Controls -->
+
+    <div class="flex items-center gap-3">
+
       <ThemeToggle />
 
-    </nav>
+      <!-- Mobile Menu Toggle -->
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-label="메뉴 열기"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="flex h-10 w-10
+               items-center justify-center
+               rounded-lg border
+               border-border text-foreground
+               lg:hidden"
+      >
+
+        <!-- Menu Icon -->
+
+        <svg
+          id="menu-open-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+
+        <!-- Close Icon -->
+
+        <svg
+          id="menu-close-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          hidden
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+
+      </button>
+
+    </div>
 
   </div>
 
+  <!-- Mobile Navigation -->
+
+  <nav
+    id="mobile-menu"
+    aria-label="Mobile navigation"
+    hidden
+    class="max-h-[calc(100svh-80px)]
+           overflow-y-auto border-t
+           border-border bg-background
+           lg:hidden"
+  >
+
+    <div class="mx-auto max-w-6xl
+                space-y-1 px-5 py-5">
+
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="mobile-nav-link flex
+                 items-center justify-between
+                 rounded-lg px-4 py-4
+                 text-lg font-medium
+                 transition-colors
+                 hover:bg-surface
+                 hover:text-accent"
+        >
+
+          {item.label}
+
+          <span
+            aria-hidden="true"
+            class="text-sm text-muted"
+          >
+            ↗
+          </span>
+
+        </a>
+      ))}
+
+    </div>
+
+  </nav>
+
 </header>
+
+<script>
+  const button = document.getElementById(
+    "mobile-menu-toggle"
+  );
+
+  const menu = document.getElementById(
+    "mobile-menu"
+  );
+
+  const openIcon = document.getElementById(
+    "menu-open-icon"
+  );
+
+  const closeIcon = document.getElementById(
+    "menu-close-icon"
+  );
+
+  let isOpen = false;
+
+  function setMenu(open: boolean) {
+
+    isOpen = open;
+
+    if (menu) {
+      menu.hidden = !open;
+    }
+
+    if (openIcon) {
+      openIcon.toggleAttribute("hidden", open);
+    }
+
+    if (closeIcon) {
+      closeIcon.toggleAttribute("hidden", !open);
+    }
+
+    button?.setAttribute(
+      "aria-expanded",
+      String(open)
+    );
+
+    button?.setAttribute(
+      "aria-label",
+      open ? "메뉴 닫기" : "메뉴 열기"
+    );
+
+  }
+
+  button?.addEventListener("click", () => {
+    setMenu(!isOpen);
+  });
+
+  document
+    .querySelectorAll(".mobile-nav-link")
+    .forEach((link) => {
+
+      link.addEventListener("click", () => {
+        setMenu(false);
+        button?.focus({ preventScroll: true });
+      });
+
+    });
+
+  document.addEventListener("keydown", (event) => {
+
+    if (event.key === "Escape" && isOpen) {
+
+      setMenu(false);
+      button?.focus();
+
+    }
+
+  });
+
+  const desktopQuery =
+    window.matchMedia("(min-width: 1024px)");
+
+  desktopQuery.addEventListener("change", (event) => {
+
+    if (event.matches) {
+      setMenu(false);
+    }
+
+  });
+</script>
