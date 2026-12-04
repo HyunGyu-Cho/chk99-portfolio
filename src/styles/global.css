@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
-/* Light Mode */
+/* ========================================
+   Light Mode
+======================================== */
+
 :root {
   color-scheme: light;
 
@@ -12,7 +15,10 @@
   --accent: #087e72;
 }
 
-/* Dark Mode */
+/* ========================================
+   Dark Mode
+======================================== */
+
 html[data-theme="dark"] {
   color-scheme: dark;
 
@@ -24,7 +30,10 @@ html[data-theme="dark"] {
   --accent: #6ad9c0;
 }
 
-/* Tailwind Design Tokens */
+/* ========================================
+   Tailwind Design Tokens
+======================================== */
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -34,7 +43,10 @@ html[data-theme="dark"] {
   --color-accent: var(--accent);
 }
 
-/* Global Styles */
+/* ========================================
+   Global Styles
+======================================== */
+
 html {
   scroll-behavior: smooth;
 }
@@ -50,4 +62,121 @@ body {
 ::selection {
   background-color: var(--accent);
   color: var(--background);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ========================================
+   Anchor Navigation
+======================================== */
+
+[id] {
+  scroll-margin-top: 100px;
+}
+
+/* ========================================
+   Hero Background
+======================================== */
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      var(--border) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      var(--border) 1px,
+      transparent 1px
+    );
+
+  background-size: 64px 64px;
+
+  opacity: 0.22;
+
+  mask-image: radial-gradient(
+    ellipse at 75% 40%,
+    black,
+    transparent 80%
+  );
+
+  pointer-events: none;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background: radial-gradient(
+    ellipse at 80% 25%,
+    var(--accent),
+    transparent 55%
+  );
+
+  opacity: 0.10;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Hero Animation
+======================================== */
+
+.hero-content {
+  animation: hero-enter 0.9s ease-out both;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   Scroll Indicator
+======================================== */
+
+.scroll-indicator {
+  display: inline-block;
+
+  animation: scroll-bounce 2s ease-in-out infinite;
+}
+
+@keyframes scroll-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+/* ========================================
+   Accessibility
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-content,
+  .scroll-indicator {
+    animation: none;
+  }
 }

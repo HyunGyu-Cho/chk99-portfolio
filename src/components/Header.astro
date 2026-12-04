@@ -2,25 +2,35 @@
 import ThemeToggle from "./ThemeToggle.astro";
 
 const navItems = [
-  { label: "Projects", href: "/projects" },
-  { label: "Engineering", href: "/engineering" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Engineering", href: "/#engineering" },
   { label: "Notes", href: "/notes" },
-  { label: "About", href: "/about" },
+  { label: "About", href: "/#about" },
 ];
 ---
 
-<header class="border-b border-border">
+<header
+  class="sticky top-0 z-50 border-b
+         border-border bg-background/85
+         backdrop-blur-xl"
+>
   <div class="mx-auto flex max-w-6xl flex-wrap
-              items-center justify-between gap-4 px-6 py-5">
+              items-center justify-between gap-4
+              px-6 py-5">
 
-    <a href="/" class="text-2xl font-bold">
+    <a
+      href="/"
+      class="text-2xl font-bold tracking-tight"
+    >
       CHK99<span class="text-accent">.</span>
     </a>
 
     <nav
       aria-label="Main navigation"
-      class="flex flex-wrap items-center gap-6"
+      class="flex flex-wrap items-center gap-4
+             md:gap-6"
     >
+
       {navItems.map((item) => (
         <a
           href={item.href}
@@ -35,12 +45,14 @@ const navItems = [
         href="https://github.com/HyunGyu-Cho"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-sm text-muted hover:text-accent"
+        class="text-sm text-muted
+               transition-colors hover:text-accent"
       >
         GitHub
       </a>
 
       <ThemeToggle />
+
     </nav>
 
   </div>

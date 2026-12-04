@@ -1,0 +1,136 @@
+---
+const areas = [
+  {
+    number: "01",
+
+    title: "Backend & Architecture",
+
+    description:
+      "도메인 경계를 정의하고 API 계약과 트랜잭션을 고려하여 유지보수 가능한 시스템을 설계합니다.",
+
+    technologies: [
+      "Java",
+      "Spring Boot",
+      "FastAPI"
+    ]
+  },
+
+  {
+    number: "02",
+
+    title: "Data & Performance",
+
+    description:
+      "데이터 정합성, 동시성 제어 및 SQL 실행계획 분석을 통해 데이터 처리의 신뢰성과 성능을 고민합니다.",
+
+    technologies: [
+      "MySQL",
+      "MariaDB",
+      "SQL"
+    ]
+  },
+
+  {
+    number: "03",
+
+    title: "Financial IT & Security",
+
+    description:
+      "결제 및 정산 업무를 이해하고 이상거래 탐지, 인증과 인가, 접근 제어를 학습합니다.",
+
+    technologies: [
+      "PG",
+      "FDS",
+      "Spring Security"
+    ]
+  },
+
+  {
+    number: "04",
+
+    title: "AI Engineering",
+
+    description:
+      "AI Agent의 계획, 도구 호출, 근거 검증 및 권한 통제를 중심으로 신뢰할 수 있는 AI 시스템을 탐구합니다.",
+
+    technologies: [
+      "Python",
+      "LangGraph",
+      "Machine Learning"
+    ]
+  }
+];
+---
+
+<section class="border-t border-border
+                py-24 md:py-32">
+
+  <!-- Section Heading -->
+  <div class="mb-14">
+
+    <p class="mb-6 text-sm font-medium
+              tracking-widest text-accent">
+      03 / ENGINEERING
+    </p>
+
+    <h2 class="text-5xl font-bold
+               tracking-tight md:text-7xl">
+      How I build.
+    </h2>
+
+    <p class="mt-6 max-w-2xl
+              text-lg text-muted">
+      기술을 사용하는 것보다
+      기술을 선택하는 이유를 중요하게 생각합니다.
+    </p>
+
+  </div>
+
+  <!-- Engineering Areas -->
+  <div class="divide-y divide-border
+              border-y border-border">
+
+    {areas.map((area) => (
+      <article
+        class="grid gap-6 py-10
+               md:grid-cols-[80px_1fr_1fr]
+               md:items-start md:gap-10"
+      >
+
+        <span class="text-sm font-semibold
+                     text-accent">
+          {area.number}
+        </span>
+
+        <h3 class="text-2xl font-bold
+                   tracking-tight md:text-3xl">
+          {area.title}
+        </h3>
+
+        <div>
+
+          <p class="leading-relaxed text-muted">
+            {area.description}
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+
+            {area.technologies.map((technology) => (
+              <span
+                class="rounded-full border border-border
+                       px-3 py-1 text-xs text-muted"
+              >
+                {technology}
+              </span>
+            ))}
+
+          </div>
+
+        </div>
+
+      </article>
+    ))}
+
+  </div>
+
+</section>
