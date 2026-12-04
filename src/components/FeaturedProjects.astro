@@ -4,9 +4,7 @@ import ProjectCard from "./ProjectCard.astro";
 const projects = [
   {
     number: "01",
-
     title: "DonWorry",
-
     category: "FINANCIAL PAYMENT SYSTEM",
 
     description:
@@ -29,15 +27,12 @@ const projects = [
       "https://github.com/team-sweethan/DonWorry",
 
     color: "#122f3c",
-
     accent: "#6ad9c0"
   },
 
   {
     number: "02",
-
     title: "Proofy",
-
     category: "FINANCIAL AI AGENT",
 
     description:
@@ -59,15 +54,12 @@ const projects = [
       "https://github.com/proofy-ai/proofy-server",
 
     color: "#27243d",
-
     accent: "#b7a5fa"
   },
 
   {
     number: "03",
-
     title: "CakeShop",
-
     category: "COMMERCE BACKEND",
 
     description:
@@ -89,7 +81,6 @@ const projects = [
       "https://github.com/team-sweethan/cakeshop_refactoring",
 
     color: "#302621",
-
     accent: "#e8b996"
   }
 ];
@@ -98,8 +89,7 @@ const projects = [
 <section class="border-t border-border
                 py-24 md:py-32">
 
-  <!-- Section Heading -->
-  <div class="mb-14">
+  <div class="mb-14" data-reveal>
 
     <p class="mb-6 text-sm font-medium
               tracking-widest text-accent">
@@ -119,7 +109,6 @@ const projects = [
 
   </div>
 
-  <!-- Project Showcase -->
   <div class="space-y-8">
 
     {projects.map((project) => (

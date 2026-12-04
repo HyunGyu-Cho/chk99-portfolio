@@ -1,8 +1,6 @@
 @import "tailwindcss";
 
-/* ========================================
-   Light Mode
-======================================== */
+/* Light Mode */
 
 :root {
   color-scheme: light;
@@ -15,9 +13,7 @@
   --accent: #087e72;
 }
 
-/* ========================================
-   Dark Mode
-======================================== */
+/* Dark Mode */
 
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -30,9 +26,7 @@ html[data-theme="dark"] {
   --accent: #6ad9c0;
 }
 
-/* ========================================
-   Tailwind Design Tokens
-======================================== */
+/* Design Tokens */
 
 @theme inline {
   --color-background: var(--background);
@@ -43,9 +37,7 @@ html[data-theme="dark"] {
   --color-accent: var(--accent);
 }
 
-/* ========================================
-   Global Styles
-======================================== */
+/* Global Styles */
 
 html {
   scroll-behavior: smooth;
@@ -54,7 +46,6 @@ html {
 body {
   background-color: var(--background);
   color: var(--foreground);
-
   font-family: system-ui, sans-serif;
   line-height: 1.7;
 }
@@ -69,17 +60,11 @@ body {
   outline-offset: 4px;
 }
 
-/* ========================================
-   Anchor Navigation
-======================================== */
-
 [id] {
   scroll-margin-top: 100px;
 }
 
-/* ========================================
-   Hero Background
-======================================== */
+/* Hero Background */
 
 .hero-grid {
   position: absolute;
@@ -98,7 +83,6 @@ body {
     );
 
   background-size: 64px 64px;
-
   opacity: 0.22;
 
   mask-image: radial-gradient(
@@ -121,14 +105,11 @@ body {
     transparent 55%
   );
 
-  opacity: 0.10;
-
+  opacity: 0.1;
   pointer-events: none;
 }
 
-/* ========================================
-   Hero Animation
-======================================== */
+/* Hero Animation */
 
 .hero-content {
   animation: hero-enter 0.9s ease-out both;
@@ -146,13 +127,10 @@ body {
   }
 }
 
-/* ========================================
-   Scroll Indicator
-======================================== */
+/* Scroll Indicator */
 
 .scroll-indicator {
   display: inline-block;
-
   animation: scroll-bounce 2s ease-in-out infinite;
 }
 
@@ -166,9 +144,57 @@ body {
   }
 }
 
-/* ========================================
-   Accessibility
-======================================== */
+/* Scroll Reveal */
+
+[data-reveal].reveal-ready {
+  opacity: 0;
+  transform: translateY(36px);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].reveal-ready.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-reveal].reveal-ready:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0ms;
+}
+
+/* Project Interaction */
+
+.project-showcase {
+  transition:
+    transform 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+@media (hover: hover) {
+  .project-showcase:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+      0 20px 50px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.project-arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.project-link:hover .project-arrow {
+  transform: translate(3px, -3px);
+}
+
+/* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -178,5 +204,24 @@ body {
   .hero-content,
   .scroll-indicator {
     animation: none;
+  }
+
+  [data-reveal].reveal-ready,
+  [data-reveal].reveal-ready.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .project-showcase,
+  .project-showcase:hover,
+  .project-arrow,
+  .project-link:hover .project-arrow {
+    transform: none;
+    transition: none;
+  }
+
+  #scroll-progress {
+    display: none;
   }
 }
