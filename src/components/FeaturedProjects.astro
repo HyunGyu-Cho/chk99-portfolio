@@ -1,73 +1,31 @@
 ---
 import { getCollection } from "astro:content";
 import ProjectCard from "./ProjectCard.astro";
+import SectionHeading from "./SectionHeading.astro";
 
 const projects = (
-  await getCollection(
-    "projects",
-    ({ data }) => data.featured
-  )
+  await getCollection("projects", ({ data }) => data.featured)
 ).sort((a, b) => a.data.order - b.data.order);
+
 ---
 
-<section class="border-t border-border
-                py-24 md:py-32">
+<section id="work" class="border-t border-border" aria-labelledby="work-title">
+  <div class="container-page py-20 md:py-28">
+    <SectionHeading id="work-title" eyebrow="Selected Work" title="대표 프로젝트">
+      <a slot="action" href="/projects/" class="link-underline">
+        모든 프로젝트 <span class="arrow arrow-right" aria-hidden="true">→</span>
+      </a>
+    </SectionHeading>
 
-  <div class="mb-14" data-reveal>
-
-    <p class="mb-6 text-sm font-medium
-              tracking-widest text-accent">
-      02 / SELECTED WORKS
-    </p>
-
-    <h2 class="text-5xl font-bold
-               tracking-tight md:text-7xl">
-      Selected Projects.
-    </h2>
-
-    <p class="mt-6 max-w-2xl
-              text-lg text-muted">
-      문제를 정의하고, 시스템을 설계하며,
-      구현과 검증을 통해 해결한 경험입니다.
-    </p>
-
+    <!-- 프로젝트마다 한 줄씩, 이미지 위치를 좌우로 번갈아 배치 -->
+    <div class="space-y-24 md:space-y-32">
+      {projects.map((project, index) => (
+        <ProjectCard
+          project={project}
+          variant="featured"
+          reverse={index % 2 === 1}
+        />
+      ))}
+    </div>
   </div>
-
-  <div class="space-y-8">
-
-    {projects.map(({ id, data }) => (
-
-      <ProjectCard
-        number={String(data.order).padStart(2, "0")}
-        title={data.title}
-        category={data.category}
-        description={data.description}
-        contribution={data.contribution}
-        technologies={data.technologies}
-        href={`/projects/${id}/`}
-        github={data.github}
-        color={data.color}
-        accent={data.accent}
-      />
-
-    ))}
-
-  </div>
-
-  <div class="mt-12 text-center" data-reveal>
-
-    <a
-      href="/projects/"
-      class="project-link inline-flex items-center
-             gap-3 rounded-full border
-             border-border px-7 py-3
-             font-medium hover:border-accent
-             hover:text-accent"
-    >
-      View All Projects
-      <span class="project-arrow">↗</span>
-    </a>
-
-  </div>
-
 </section>

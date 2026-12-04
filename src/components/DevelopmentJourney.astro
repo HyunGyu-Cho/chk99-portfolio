@@ -1,201 +1,60 @@
 ---
-const roadmap = [
-  {
-    title: "서비스 기획 및 초기 설계",
-    description: "PG 업무 분석, 시스템 경계 및 아키텍처 설계",
-    status: "completed"
-  },
-  {
-    title: "가맹점 연동 및 모의 금융기관",
-    description: "가맹점 도메인, API 인증, 모의 카드사 구현",
-    status: "in-progress"
-  },
-  {
-    title: "결제·환불·정산 시스템",
-    description: "금융 거래 생명주기 및 장애 대응 구조",
-    status: "planned"
-  },
-  {
-    title: "보안 및 AI Agent 고도화",
-    description: "권한 통제, 이상행동 조사 및 운영 자동화",
-    status: "planned"
-  }
-];
+import { currentProject, roadmap, statusLabel } from "../data/journey";
 ---
 
-<section
-  id="journey"
-  class="border-t border-border bg-surface"
->
+<section id="building" class="border-t border-border" aria-labelledby="building-title">
+  <!-- 기존 /#journey 링크 호환 -->
+  <span id="journey" aria-hidden="true"></span>
 
-  <div class="mx-auto max-w-6xl
-              px-6 py-24 md:py-32">
-
-    <div class="mb-14" data-reveal>
-
-      <p class="mb-6 text-sm font-medium
-                tracking-widest text-accent">
-        04 / DEVELOPMENT JOURNEY
+  <div class="container-page grid gap-12 py-20 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <div data-reveal-group>
+      <p class="eyebrow mb-3 flex items-center gap-2 !text-accent" data-reveal>
+        <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+        Now Building · {currentProject.period}
       </p>
-
-      <h2 class="text-5xl font-bold
-                 tracking-tight md:text-7xl">
-        Always evolving.
+      <h2 id="building-title" class="text-[clamp(1.75rem,3.4vw,2.125rem)] font-bold leading-[1.3] tracking-[-0.03em]" data-reveal="line">
+        <span class="reveal-inner">{currentProject.title}</span>
       </h2>
-
-      <p class="mt-6 max-w-2xl
-                text-lg text-muted">
-        프로젝트의 완성에서 멈추지 않고,
-        새로운 문제를 발견하며 시스템을 발전시킵니다.
-      </p>
-
+      <p class="mt-2 text-lg font-semibold text-foreground-2" data-reveal>{currentProject.summary}</p>
+      <p class="mt-4 text-base leading-[1.8] text-foreground-2" data-reveal>{currentProject.description}</p>
+      <p class="meta mt-5" data-reveal>{currentProject.technologies.join(" / ")}</p>
+      <a
+        href={currentProject.repository}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="link-underline mt-6 inline-block text-[15px] font-semibold"
+        data-reveal
+      >
+        GitHub 저장소 <span class="arrow" aria-hidden="true">↗</span>
+        <span class="sr-only">: {currentProject.title}</span>
+      </a>
     </div>
 
-    <article
-      data-reveal
-      class="rounded-3xl border border-border
-             bg-background p-8 md:p-12"
-    >
-
-      <div class="flex flex-wrap items-center
-                  justify-between gap-4">
-
-        <div class="flex items-center gap-3">
-
-          <span
-            class="h-2.5 w-2.5 animate-pulse
-                   rounded-full bg-accent
-                   motion-reduce:animate-none"
-            aria-hidden="true"
-          ></span>
-
-          <span class="text-xs font-semibold
-                       tracking-widest text-accent">
-            CURRENTLY BUILDING
-          </span>
-
-        </div>
-
-        <span class="text-sm text-muted">
-          2026 — Present
-        </span>
-
-      </div>
-
-      <h3 class="mt-8 text-4xl font-bold
-                 tracking-tight md:text-6xl">
-        DonWorry 2.0
-      </h3>
-
-      <p class="mt-5 text-xl font-medium">
-        금융 거래 생명주기를 중심으로 확장하는 PG 플랫폼
-      </p>
-
-      <p class="mt-5 max-w-3xl
-                leading-relaxed text-muted">
-
-        기존 DonWorry의 결제 및 이상거래 대응 시스템을
-        기반으로 환불, 정산, 가맹점 관리,
-        모의 금융기관 및 보안 운영까지 확장하고 있습니다.
-
-        기술적 선택부터 실제 구현까지 직접 검증하는
-        개인 프로젝트입니다.
-
-      </p>
-
-      <div class="mt-8 flex flex-wrap gap-2">
-
-        {[
-          "Java",
-          "Spring Boot",
-          "MySQL",
-          "Docker",
-          "Modular Monolith"
-        ].map((technology) => (
-          <span
-            class="rounded-full border border-border
-                   px-4 py-1.5 text-xs text-muted"
-          >
-            {technology}
-          </span>
+    <div>
+      <h3 class="eyebrow mb-6">Development Roadmap</h3>
+      <ol class="relative" data-reveal-group>
+        <span class="absolute bottom-3 left-[5px] top-3 w-px bg-border" data-reveal="rule-y" aria-hidden="true"></span>
+        {roadmap.map((step) => (
+          <li class="relative pb-7 pl-9 last:pb-0" data-reveal>
+            <span
+              aria-hidden="true"
+              class:list={[
+                "absolute left-0 top-[0.55em] h-[11px] w-[11px] rounded-full border-2",
+                step.status === "completed" && "border-accent bg-accent",
+                step.status === "in-progress" && "border-accent bg-background",
+                step.status === "planned" && "border-border-strong bg-background"
+              ]}
+            ></span>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <p class="text-[17px] font-semibold">{step.title}</p>
+              <p class:list={["font-mono text-xs", step.status === "planned" ? "text-muted" : "text-accent"]}>
+                {statusLabel[step.status]}
+              </p>
+            </div>
+            <p class="mt-0.5 text-[15px] text-foreground-2">{step.description}</p>
+          </li>
         ))}
-
-      </div>
-
-      <div class="mt-12 border-t
-                  border-border pt-8">
-
-        <h4 class="mb-8 text-sm font-semibold
-                   tracking-widest text-muted">
-          DEVELOPMENT ROADMAP
-        </h4>
-
-        <ol class="space-y-7">
-
-          {roadmap.map((item) => (
-            <li class="flex items-start gap-4">
-
-              <span
-                aria-hidden="true"
-                class:list={[
-                  "mt-1 flex h-7 w-7 shrink-0",
-                  "items-center justify-center",
-                  "rounded-full border text-xs",
-
-                  item.status === "completed"
-                    ? "border-accent bg-accent text-background"
-                    : item.status === "in-progress"
-                      ? "border-accent text-accent"
-                      : "border-border text-muted"
-                ]}
-              >
-                {
-                  item.status === "completed"
-                    ? "✓"
-                    : item.status === "in-progress"
-                      ? "●"
-                      : "○"
-                }
-              </span>
-
-              <div class="flex-1">
-
-                <p class="font-semibold">
-                  {item.title}
-                </p>
-
-                <p class="mt-1 text-sm text-muted">
-                  {item.description}
-                </p>
-
-              </div>
-
-              <span
-                class:list={[
-                  "text-xs",
-                  item.status === "planned"
-                    ? "text-muted"
-                    : "text-accent"
-                ]}
-              >
-                {
-                  item.status === "completed"
-                    ? "완료"
-                    : item.status === "in-progress"
-                      ? "진행 중"
-                      : "예정"
-                }
-              </span>
-
-            </li>
-          ))}
-
-        </ol>
-
-      </div>
-
-    </article>
-
+      </ol>
+    </div>
   </div>
-
 </section>

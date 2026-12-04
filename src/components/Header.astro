@@ -1,66 +1,56 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
+import { links, navItems } from "../config/site";
 
-const navItems = [
-  { label: "About", href: "/#about" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Engineering", href: "/#engineering" },
-  { label: "Journey", href: "/#journey" },
-  { label: "Notes", href: "/notes/" },
-  { label: "Contact", href: "/#contact" }
-];
+const path = Astro.url.pathname;
+const isHome = path === "/";
 ---
 
 <header
-  class="sticky top-0 z-50 border-b
-         border-border bg-background/90
-         backdrop-blur-xl"
+  id="site-header"
+  class="sticky top-0 z-50 border-b border-transparent bg-background/85 backdrop-blur-xl transition-[border-color,box-shadow] duration-300"
 >
-
-  <div
-    class="mx-auto flex h-20 max-w-6xl
-           items-center justify-between
-           gap-5 px-5 sm:px-6"
-  >
-
-    <!-- Logo -->
-
+  <div class="container-page flex h-[var(--header-h)] items-center gap-8">
     <a
       href="/"
-      class="shrink-0 text-2xl font-bold
-             tracking-tight"
+      class="shrink-0 text-xl font-extrabold tracking-[-0.03em]"
+      aria-label="CHK99 홈"
     >
       CHK99<span class="text-accent">.</span>
     </a>
 
     <!-- Desktop Navigation -->
-
-    <nav
-      aria-label="Main navigation"
-      class="hidden items-center
-             gap-6 lg:flex"
-    >
-
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          class="text-sm text-muted
-                 transition-colors
-                 hover:text-accent"
-        >
-          {item.label}
-        </a>
-      ))}
-
+    <nav aria-label="주요 메뉴" class="hidden flex-1 md:block">
+      <ul class="flex items-center gap-7">
+        {navItems.map((item) => {
+          const active = !!item.match && path.startsWith(item.match);
+          return (
+            <li>
+              <a
+                href={item.href}
+                data-nav-section={isHome ? item.section : undefined}
+                aria-current={active ? "page" : undefined}
+                class="nav-link relative py-2 text-[15px] text-foreground-2 transition-colors hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
 
-    <!-- Controls -->
-
-    <div class="flex items-center gap-3">
+    <div class="ml-auto flex items-center gap-5">
+      <div class="hidden items-center gap-5 font-mono text-[13px] text-muted sm:flex">
+        <a href={links.github} target="_blank" rel="noopener noreferrer" class="link-underline hover:text-foreground">
+          GitHub <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href={links.blog} target="_blank" rel="noopener noreferrer" class="link-underline hover:text-foreground">
+          Blog <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
 
       <ThemeToggle />
-
-      <!-- Mobile Menu Toggle -->
 
       <button
         id="mobile-menu-toggle"
@@ -68,180 +58,198 @@ const navItems = [
         aria-label="메뉴 열기"
         aria-expanded="false"
         aria-controls="mobile-menu"
-        class="flex h-10 w-10
-               items-center justify-center
-               rounded-lg border
-               border-border text-foreground
-               lg:hidden"
+        class="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] border border-border text-foreground transition-colors hover:border-border-strong md:hidden"
       >
-
-        <!-- Menu Icon -->
-
-        <svg
-          id="menu-open-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M4 6h16M4 12h16M4 18h16" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path class="menu-line menu-line-1" d="M4 8h16" />
+          <path class="menu-line menu-line-2" d="M4 16h16" />
         </svg>
-
-        <!-- Close Icon -->
-
-        <svg
-          id="menu-close-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          hidden
-          aria-hidden="true"
-        >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-
       </button>
-
     </div>
-
   </div>
 
   <!-- Mobile Navigation -->
-
-  <nav
-    id="mobile-menu"
-    aria-label="Mobile navigation"
-    hidden
-    class="max-h-[calc(100svh-80px)]
-           overflow-y-auto border-t
-           border-border bg-background
-           lg:hidden"
-  >
-
-    <div class="mx-auto max-w-6xl
-                space-y-1 px-5 py-5">
-
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          class="mobile-nav-link flex
-                 items-center justify-between
-                 rounded-lg px-4 py-4
-                 text-lg font-medium
-                 transition-colors
-                 hover:bg-surface
-                 hover:text-accent"
-        >
-
-          {item.label}
-
-          <span
-            aria-hidden="true"
-            class="text-sm text-muted"
-          >
-            ↗
-          </span>
-
-        </a>
-      ))}
-
-    </div>
-
-  </nav>
-
+  <div id="mobile-menu" class="mobile-menu md:hidden" data-open="false">
+    <nav aria-label="모바일 메뉴" class="mobile-menu-inner">
+      <ul class="container-page space-y-1 border-t border-border pb-6 pt-3">
+        {navItems.map((item, index) => (
+          <li class="mobile-item" style={`--i: ${index}`}>
+            <a
+              href={item.href}
+              aria-current={item.match && path.startsWith(item.match) ? "page" : undefined}
+              class="mobile-nav-link flex items-center justify-between py-3.5 text-xl font-semibold tracking-tight"
+            >
+              {item.label}
+              <span class="arrow arrow-right text-base text-muted" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+        <li class="mobile-item flex gap-6 pt-4 font-mono text-sm text-muted" style={`--i: ${navItems.length}`}>
+          <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href={links.blog} target="_blank" rel="noopener noreferrer">Blog ↗</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
 </header>
 
+<style>
+  /* 활성 메뉴 밑줄 */
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(0.35);
+  }
+
+  .nav-link[aria-current]::after,
+  .nav-link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .nav-link[aria-current],
+  .nav-link.is-active {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  /* 스크롤 시 헤더 경계 표시 */
+  :global(#site-header.is-scrolled) {
+    border-bottom-color: var(--border);
+  }
+
+  /* 모바일 메뉴: 높이가 펼쳐지고 항목이 순차 등장 */
+  .mobile-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--dur-slow) var(--ease-expo),
+      visibility 0s linear var(--dur-slow);
+  }
+
+  .mobile-menu[data-open="true"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows var(--dur-slow) var(--ease-expo);
+  }
+
+  .mobile-menu-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mobile-item {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .mobile-menu[data-open="true"] .mobile-item {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(80ms + var(--i) * 45ms);
+  }
+
+  .mobile-nav-link[aria-current] {
+    color: var(--accent);
+  }
+
+  /* 햄버거 → X */
+  .menu-line {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  [aria-expanded="true"] .menu-line-1 {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  [aria-expanded="true"] .menu-line-2 {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+</style>
+
 <script>
-  const button = document.getElementById(
-    "mobile-menu-toggle"
-  );
-
-  const menu = document.getElementById(
-    "mobile-menu"
-  );
-
-  const openIcon = document.getElementById(
-    "menu-open-icon"
-  );
-
-  const closeIcon = document.getElementById(
-    "menu-close-icon"
-  );
+  const header = document.getElementById("site-header");
+  const button = document.getElementById("mobile-menu-toggle");
+  const menu = document.getElementById("mobile-menu");
 
   let isOpen = false;
 
   function setMenu(open: boolean) {
-
     isOpen = open;
-
-    if (menu) {
-      menu.hidden = !open;
-    }
-
-    if (openIcon) {
-      openIcon.toggleAttribute("hidden", open);
-    }
-
-    if (closeIcon) {
-      closeIcon.toggleAttribute("hidden", !open);
-    }
-
-    button?.setAttribute(
-      "aria-expanded",
-      String(open)
-    );
-
-    button?.setAttribute(
-      "aria-label",
-      open ? "메뉴 닫기" : "메뉴 열기"
-    );
-
+    menu?.setAttribute("data-open", String(open));
+    button?.setAttribute("aria-expanded", String(open));
+    button?.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
   }
 
-  button?.addEventListener("click", () => {
-    setMenu(!isOpen);
+  button?.addEventListener("click", () => setMenu(!isOpen));
+
+  menu?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenu(false));
   });
-
-  document
-    .querySelectorAll(".mobile-nav-link")
-    .forEach((link) => {
-
-      link.addEventListener("click", () => {
-        setMenu(false);
-        button?.focus({ preventScroll: true });
-      });
-
-    });
 
   document.addEventListener("keydown", (event) => {
-
     if (event.key === "Escape" && isOpen) {
-
       setMenu(false);
       button?.focus();
-
     }
-
   });
 
-  const desktopQuery =
-    window.matchMedia("(min-width: 1024px)");
-
-  desktopQuery.addEventListener("change", (event) => {
-
-    if (event.matches) {
-      setMenu(false);
-    }
-
+  window.matchMedia("(min-width: 768px)").addEventListener("change", (event) => {
+    if (event.matches) setMenu(false);
   });
+
+  // 스크롤 시 헤더 경계선
+  const onScroll = () => {
+    header?.classList.toggle("is-scrolled", window.scrollY > 8);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // 홈: 현재 보고 있는 섹션을 메뉴에 표시 (scroll spy)
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>("[data-nav-section]");
+
+  if (navLinks.length > 0 && "IntersectionObserver" in window) {
+    const byId = new Map<string, HTMLAnchorElement>();
+    navLinks.forEach((link) => {
+      const id = link.dataset.navSection;
+      if (id) byId.set(id, link);
+    });
+
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const link = byId.get(entry.target.id);
+          if (!link) return;
+          if (entry.isIntersecting) {
+            navLinks.forEach((l) => l.classList.remove("is-active"));
+            link.classList.add("is-active");
+          } else {
+            link.classList.remove("is-active");
+          }
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+
+    byId.forEach((_, id) => {
+      const section = document.getElementById(id);
+      if (section) spy.observe(section);
+    });
+  }
 </script>

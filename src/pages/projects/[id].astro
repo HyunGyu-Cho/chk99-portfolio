@@ -1,44 +1,32 @@
 ---
-import {
-  getCollection,
-  render
-} from "astro:content";
+import { getCollection, render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 
-import type {
-  CollectionEntry
-} from "astro:content";
-
-import ProjectLayout
-  from "../../layouts/ProjectLayout.astro";
+import ProjectLayout from "../../layouts/ProjectLayout.astro";
 
 export async function getStaticPaths() {
+  const projects = (await getCollection("projects")).sort(
+    (a, b) => a.data.order - b.data.order
+  );
 
-  const projects =
-    await getCollection("projects");
-
-  return projects.map((project) => ({
-    params: {
-      id: project.id
-    },
-
+  return projects.map((project, index) => ({
+    params: { id: project.id },
     props: {
-      project
+      project,
+      next: projects[(index + 1) % projects.length]
     }
   }));
-
 }
 
 interface Props {
   project: CollectionEntry<"projects">;
+  next: CollectionEntry<"projects">;
 }
 
-const { project } = Astro.props;
-
-const { Content } = await render(project);
+const { project, next } = Astro.props;
+const { Content, headings } = await render(project);
 ---
 
-<ProjectLayout project={project}>
-
+<ProjectLayout project={project} next={next} headings={headings}>
   <Content />
-
 </ProjectLayout>

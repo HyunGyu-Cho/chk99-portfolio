@@ -1,0 +1,42 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import { activities } from "../data/activities";
+---
+
+<section id="activities" class="border-t border-border" aria-labelledby="activities-title">
+  <div class="container-page py-20 md:py-28">
+    <SectionHeading id="activities-title" eyebrow="Education & Activities" title="교육 및 활동" />
+
+    <ul class="border-t border-border" data-reveal-group>
+      {activities.map((item) => (
+        <li
+          class="grid gap-2 border-b border-border px-3 py-6 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
+          data-reveal
+        >
+          <span class="meta !text-xs">{item.period}</span>
+          <span>
+            <span class="block text-xl font-semibold tracking-[-0.02em]">{item.title}</span>
+            <span class="mt-1 block text-[15px] leading-relaxed text-foreground-2">{item.description}</span>
+          </span>
+          {item.links.length > 0 && (
+            <span class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold md:justify-end">
+              {item.links.map((link) => (
+                <a
+                  href={link.href}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener noreferrer" : undefined}
+                  class="link-underline"
+                >
+                  {link.label}
+                  <span class:list={["arrow", !link.external && "arrow-right"]} aria-hidden="true">
+                    {link.external ? "↗" : "→"}
+                  </span>
+                </a>
+              ))}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

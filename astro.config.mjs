@@ -10,6 +10,16 @@ export default defineConfig({
 
   output: "static",
 
+  markdown: {
+    shikiConfig: {
+      // 라이트·다크 테마별 코드 하이라이팅 (다크 전환은 global.css)
+      themes: {
+        light: "github-light",
+        dark: "github-dark"
+      }
+    }
+  },
+
   vite: {
     plugins: [tailwindcss()]
   },

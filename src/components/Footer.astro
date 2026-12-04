@@ -1,35 +1,21 @@
 ---
+import { links, site } from "../config/site";
+
 const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-border">
-  <div class="mx-auto flex max-w-6xl flex-wrap
-              items-center justify-between gap-4 px-6 py-6">
+  <div class="container-page flex flex-wrap items-center justify-between gap-4 py-7 font-mono text-[12px] text-muted">
+    <p>© {year} {site.name} · {site.author}</p>
 
-    <p class="text-sm text-muted">
-      © {year} CHK99. All rights reserved.
-    </p>
-
-    <div class="flex items-center gap-5">
-
-      <a
-        href="https://github.com/HyunGyu-Cho"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-sm text-muted hover:text-accent"
-      >
-        GitHub
+    <div class="flex items-center gap-6">
+      <a href={links.github} target="_blank" rel="noopener noreferrer" class="link-underline hover:text-foreground">
+        GitHub <span class="arrow" aria-hidden="true">↗</span>
       </a>
-
-      <a
-        href="https://techtaurant.com/users/019ef4f3-712d-766d-aa59-046269810fb3"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-sm text-muted hover:text-accent"
-      >
-        Tech Blog
+      <a href={links.blog} target="_blank" rel="noopener noreferrer" class="link-underline hover:text-foreground">
+        Tech Blog <span class="arrow" aria-hidden="true">↗</span>
       </a>
-
+      <span class="hidden sm:inline">Built with Astro · Cloudflare</span>
     </div>
   </div>
 </footer>

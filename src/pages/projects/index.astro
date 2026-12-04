@@ -3,56 +3,30 @@ import { getCollection } from "astro:content";
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
 
-const projects = (
-  await getCollection("projects")
-).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection("projects")).sort(
+  (a, b) => a.data.order - b.data.order
+);
 ---
 
-<BaseLayout
-  title="Projects"
-  description="개발 프로젝트 및 기술 경험"
->
+<BaseLayout title="Projects" description="문제를 정의하고 구현과 검증으로 발전시킨 개발 프로젝트">
+  <SectionHeading
+    level="h1"
+    eyebrow="Projects"
+    title="프로젝트"
+    description="문제를 정의하고 기술적 대안을 검토하며, 구현과 검증을 통해 발전시킨 프로젝트입니다."
+  />
 
-  <section class="py-12 md:py-20">
-
-    <p class="mb-6 text-sm font-medium
-              tracking-widest text-accent">
-      PORTFOLIO / PROJECTS
-    </p>
-
-    <h1 class="text-5xl font-bold
-               tracking-tight md:text-7xl">
-      All Projects.
-    </h1>
-
-    <p class="mt-6 max-w-2xl
-              text-lg text-muted">
-      문제를 정의하고 기술적 대안을 검토하며
-      구현과 검증을 통해 발전시킨 프로젝트입니다.
-    </p>
-
-    <div class="mt-16 space-y-8">
-
-      {projects.map(({ id, data }) => (
-
-        <ProjectCard
-          number={String(data.order).padStart(2, "0")}
-          title={data.title}
-          category={data.category}
-          description={data.description}
-          contribution={data.contribution}
-          technologies={data.technologies}
-          href={`/projects/${id}/`}
-          github={data.github}
-          color={data.color}
-          accent={data.accent}
-        />
-
-      ))}
-
-    </div>
-
-  </section>
-
+  <div class="mt-6 space-y-24 md:space-y-32">
+    {projects.map((project, index) => (
+      <ProjectCard
+        project={project}
+        variant="row"
+        reverse={index % 2 === 1}
+        headingLevel="h2"
+        priority={index === 0}
+      />
+    ))}
+  </div>
 </BaseLayout>

@@ -5,42 +5,23 @@ import Hero from "../components/Hero.astro";
 import AboutSection from "../components/AboutSection.astro";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import EngineeringFocus from "../components/EngineeringFocus.astro";
-
 import DevelopmentJourney from "../components/DevelopmentJourney.astro";
+import ActivitiesSection from "../components/ActivitiesSection.astro";
 import NotesSection from "../components/NotesSection.astro";
 import ContactSection from "../components/ContactSection.astro";
 ---
 
 <BaseLayout
   title="Home"
-  description="조현규의 개발자 포트폴리오 및 기술 블로그"
+  description="근거로 설계하고 실험으로 검증하는 백엔드 개발자 조현규의 포트폴리오와 기술 노트"
   fullWidth={true}
 >
-
-  <div id="top">
-    <Hero />
-  </div>
-
+  <Hero />
   <AboutSection />
-
-  <div
-    id="projects"
-    class="mx-auto max-w-6xl px-6"
-  >
-    <FeaturedProjects />
-  </div>
-
-  <div
-    id="engineering"
-    class="mx-auto max-w-6xl px-6"
-  >
-    <EngineeringFocus />
-  </div>
-
+  <FeaturedProjects />
+  <EngineeringFocus />
   <DevelopmentJourney />
-
+  <ActivitiesSection />
   <NotesSection />
-
   <ContactSection />
-
 </BaseLayout>

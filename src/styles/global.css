@@ -1,83 +1,126 @@
 @import "tailwindcss";
+@import "./prose.css";
 
 /* ========================================
-   Light Mode
+   Design Tokens — Light
 ======================================== */
 
 :root {
   color-scheme: light;
 
+  /* color */
   --background: #fafaf9;
   --surface: #ffffff;
-  --foreground: #171c24;
-  --muted: #52606d;
-  --border: #dedee1;
+  --surface-2: #f1f2ef;
+  --foreground: #14181f;      /* 제목·본문 */
+  --foreground-2: #384350;    /* 설명 문단 */
+  --muted: #5d6976;           /* 날짜·역할 등 메타 정보 전용 */
+  --border: #e2e3df;          /* 장식용 구분선 */
+  --border-strong: #8a939e;   /* 입력 필드·버튼 경계 (3:1 이상) */
   --accent: #087e72;
+  --accent-soft: rgb(8 126 114 / 0.09);
+  --dot: rgb(20 24 31 / 0.09);
+
+  /* typography */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", system-ui,
+    sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* layout */
+  --container: 1120px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --prose: 680px;
+  --header-h: 64px;
+
+  /* shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 600ms;
+  --dur-reveal: 1000ms;
+  --stagger: 90ms;
 }
 
 /* ========================================
-   Dark Mode
+   Design Tokens — Dark
 ======================================== */
 
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #10151e;
-  --surface: #181f2b;
+  --background: #0e131a;
+  --surface: #151c25;
+  --surface-2: #1b2430;
   --foreground: #e8edf4;
-  --muted: #aeb9ca;
-  --border: #303a49;
+  --foreground-2: #c4cdd9;
+  --muted: #97a3b4;
+  --border: #263040;
+  --border-strong: #5b6878;
   --accent: #6ad9c0;
+  --accent-soft: rgb(106 217 192 / 0.1);
+  --dot: rgb(232 237 244 / 0.08);
 }
 
 /* ========================================
-   Tailwind Design Tokens
+   Tailwind Theme Mapping
 ======================================== */
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
+  --color-foreground-2: var(--foreground-2);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 /* ========================================
-   Global Styles
+   Base
 ======================================== */
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: calc(var(--header-h) + 24px);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-
-  font-family:
-    "Pretendard",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    system-ui,
-    sans-serif;
-
-  line-height: 1.7;
-
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.75;
   word-break: keep-all;
   overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.025em;
+  overflow-wrap: normal;
 }
 
 [hidden] {
   display: none !important;
 }
 
-img,
-video,
-canvas {
+img, video, canvas {
   max-width: 100%;
   height: auto;
 }
@@ -96,31 +139,53 @@ button {
 }
 
 /* ========================================
+   Layout helpers
+======================================== */
+
+.container-page {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ========================================
    Accessibility
 ======================================== */
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .skip-link {
   position: fixed;
-
   top: 12px;
   left: 12px;
-
   z-index: 100;
-
   transform: translateY(-200%);
-
   padding: 12px 20px;
-
-  border-radius: 8px;
-
-  background: var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--foreground);
   color: var(--background);
-
   font-weight: 600;
 }
 
@@ -129,196 +194,351 @@ button {
 }
 
 /* ========================================
-   Hero Background
+   Links & Buttons (micro interaction)
 ======================================== */
 
-.hero-grid {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-
-  background-image:
-
-    linear-gradient(
-      var(--border) 1px,
-      transparent 1px
-    ),
-
-    linear-gradient(
-      90deg,
-      var(--border) 1px,
-      transparent 1px
-    );
-
-  background-size: 64px 64px;
-  opacity: 0.22;
-
-  mask-image: radial-gradient(
-    ellipse at 75% 40%,
-    black,
-    transparent 80%
-  );
-
-  pointer-events: none;
+/* 밑줄이 왼쪽에서 그려지는 링크 */
+.link-underline {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--dur-base) var(--ease-out),
+    color var(--dur-fast);
 }
 
-.hero-glow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+.link-underline:hover {
+  background-size: 100% 1px;
+}
 
-  background: radial-gradient(
-    ellipse at 80% 25%,
-    var(--accent),
-    transparent 55%
-  );
+.arrow {
+  display: inline-block;
+  transition: transform var(--dur-base) var(--ease-out);
+}
 
-  opacity: 0.1;
+a:hover .arrow,
+button:hover .arrow {
+  transform: translate(3px, -3px);
+}
 
-  pointer-events: none;
+a:hover .arrow-right {
+  transform: translateX(4px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover {
+  border-color: var(--foreground);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+
+.btn-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--background);
 }
 
 /* ========================================
-   Hero Animation
+   Hero
 ======================================== */
 
-.hero-content {
-  animation: hero-enter 0.9s ease-out both;
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
 }
 
-@keyframes hero-enter {
+/* 커서를 따라 움직이는 은은한 빛 (pointer:fine 환경에서만 JS가 좌표 갱신) */
+.hero-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    560px circle at var(--mx, 72%) var(--my, 36%),
+    var(--accent-soft),
+    transparent 70%
+  );
+  transition: background-position var(--dur-slow);
+}
 
+@keyframes enter-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(18px);
+    filter: blur(6px);
   }
-
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    filter: none;
   }
+}
 
+/* LCP 요소(h1)는 opacity를 건드리지 않고 이동만 */
+@keyframes enter-rise {
+  from { transform: translateY(22px); }
+  to { transform: none; }
+}
+
+.enter {
+  animation: enter-up 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+.enter-rise {
+  animation: enter-rise 0.9s var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
 /* ========================================
-   Scroll Indicator
+   Scroll Reveal ("샤라락")
+   - html.js 는 <head> 인라인 스크립트가 붙입니다.
+   - JS가 없거나 실패하면 콘텐츠는 그대로 보입니다.
 ======================================== */
 
-.scroll-indicator {
-  display: inline-block;
-
-  animation:
-    scroll-bounce 2s ease-in-out infinite;
-}
-
-@keyframes scroll-bounce {
-
-  0%, 100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(7px);
-  }
-
-}
-
-/* ========================================
-   Scroll Reveal
-======================================== */
-
-[data-reveal].reveal-ready {
+.js [data-reveal] {
   opacity: 0;
-  transform: translateY(36px);
-
+  transform: translateY(32px);
+  filter: blur(8px);
   transition:
-    opacity 0.8s ease,
-    transform 0.8s cubic-bezier(
-      0.22, 1, 0.36, 1
-    );
-
-  transition-delay:
-    var(--reveal-delay, 0ms);
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-expo),
+    filter var(--dur-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 
-[data-reveal].reveal-ready.is-visible {
+/* 이미지: 아래에서 위로 커튼이 걷히듯 펼쳐짐 */
+.js [data-reveal="mask"] {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+  filter: none;
+  clip-path: inset(100% 0 0 0 round var(--radius-lg));
+  transition: clip-path 1.2s var(--ease-expo);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 
-[data-reveal].reveal-ready:focus-within {
+.js [data-reveal="mask"] .reveal-zoom {
+  transform: scale(1.14);
+  transition: transform 1.6s var(--ease-expo);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* 제목: 줄이 아래에서 밀려 올라옴 */
+.js [data-reveal="line"] {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+  filter: none;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.js [data-reveal="line"] > .reveal-inner {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 1s var(--ease-expo);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* 구분선: 왼쪽에서 그어짐 */
+.js [data-reveal="rule"] {
+  opacity: 1;
+  filter: none;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s var(--ease-expo);
+}
+
+.js [data-reveal="rule-y"] {
+  opacity: 1;
+  filter: none;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.4s var(--ease-expo);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.js [data-reveal="mask"].is-visible {
+  clip-path: inset(0 0 0 0 round var(--radius-lg));
+}
+
+.js [data-reveal="mask"].is-visible .reveal-zoom,
+.js [data-reveal="line"].is-visible > .reveal-inner {
+  transform: none;
+}
+
+.js [data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  clip-path: none;
   transition-delay: 0ms;
 }
 
 /* ========================================
-   Project Interaction
+   Project media
 ======================================== */
 
-.project-showcase {
-  transition:
-    transform 0.4s ease,
-    box-shadow 0.4s ease;
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  isolation: isolate;
+}
+
+.media-frame {
+  background-color: var(--brand, var(--surface-2));
+}
+
+/* 서비스 브랜드 색 무대: 위쪽에 브랜드 보조색이 은은하게 번지는 배경 */
+.media-stage {
+  position: relative;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--brand-accent) 18%, transparent), transparent 60%),
+    var(--brand);
+}
+
+/* 실제 서비스 화면: 브랜드 무대 위에 떠 있는 창. 아래는 프레임 밖으로 흘러나감 */
+.media-shot {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 9%;
+  bottom: -28px; /* 시차 이동 여유분 */
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 24px 60px -16px rgb(0 0 0 / 0.5);
+}
+
+.media-shot img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top; /* 화면 왼쪽(로고·메뉴)이 잘리지 않도록 */
+}
+
+@media (max-width: 640px) {
+  .media-shot {
+    left: 5%;
+    right: 5%;
+    top: 7%;
+    border-radius: 6px 6px 0 0;
+  }
+}
+
+.media-fallback {
+  background: var(--brand);
+}
+
+.media-frame img,
+.media-frame .media-fallback {
+  transition: transform 0.9s var(--ease-out);
 }
 
 @media (hover: hover) {
-
-  .project-showcase:hover {
-    transform: translateY(-5px);
-
-    box-shadow:
-      0 20px 50px rgba(0, 0, 0, 0.12);
+  .project:hover .media-frame img,
+  .project:hover .media-frame .media-fallback {
+    transform: scale(1.035);
   }
-
 }
 
-.project-arrow {
-  display: inline-block;
+/* 스크롤에 따라 이미지가 살짝 움직이는 시차 효과 (지원 브라우저만, JS 없음) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* 압축기가 animation 단축 속성·animation-range 를 잘못 합치므로 개별 속성만 사용.
+       range 는 기본값(cover 0%~100%: 화면 진입~이탈)을 그대로 씁니다. */
+    .parallax {
+      animation-name: parallax;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
 
-  transition: transform 0.25s ease;
-}
-
-.project-link:hover .project-arrow {
-  transform: translate(3px, -3px);
+    @keyframes parallax {
+      from { translate: 0 28px; }
+      to { translate: 0 -28px; }
+    }
+  }
 }
 
 /* ========================================
-   Mobile Responsive
+   Row list hover (Engineering, Notes)
 ======================================== */
 
-@media (max-width: 639px) {
+.row-link {
+  position: relative;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
 
-  .hero-section h1 {
-    font-size: clamp(2.4rem, 9vw, 3.5rem);
+.row-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--dur-base) var(--ease-out);
+}
 
-    line-height: 1.12;
-
-    overflow-wrap: normal;
+@media (hover: hover) {
+  .row-link:hover {
+    background: var(--accent-soft);
   }
 
-  .hero-section .hero-content {
-    max-width: 100%;
+  .row-link:hover::before {
+    transform: scaleY(1);
   }
+}
 
-  .hero-grid {
-    background-size: 40px 40px;
-  }
+/* ========================================
+   Code blocks (Shiki dual theme)
+======================================== */
 
-  .project-showcase {
-    padding: 1.5rem;
-  }
-
-  .project-showcase h3 {
-    font-size: clamp(2.3rem, 9vw, 3rem);
-  }
-
-  .note-content :is(pre, table),
-  .project-content :is(pre, table) {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
+html[data-theme="dark"] .astro-code,
+html[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
 }
 
 /* ========================================
@@ -326,33 +546,25 @@ button {
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
-
   html {
     scroll-behavior: auto;
   }
 
-  .hero-content,
-  .scroll-indicator {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 
-  [data-reveal].reveal-ready,
-  [data-reveal].reveal-ready.is-visible {
+  .js [data-reveal],
+  .js [data-reveal] > .reveal-inner,
+  .js [data-reveal] .reveal-zoom {
     opacity: 1;
     transform: none;
-    transition: none;
+    filter: none;
+    clip-path: none;
   }
-
-  .project-showcase,
-  .project-showcase:hover,
-  .project-arrow,
-  .project-link:hover .project-arrow {
-    transform: none;
-    transition: none;
-  }
-
-  #scroll-progress {
-    display: none;
-  }
-
 }

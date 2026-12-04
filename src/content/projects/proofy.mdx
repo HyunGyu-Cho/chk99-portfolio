@@ -11,11 +11,24 @@ technologies:
   - React
 github: "https://github.com/proofy-ai/proofy-server"
 demo: "https://youtu.be/0Db24vuoPUo"
+live: "https://proofy-app.pages.dev"
 role: "Backend & AI"
 projectType: "해커톤 팀 프로젝트"
-color: "#27243d"
-accent: "#b7a5fa"
+color: "#3f5fd1"
+accent: "#cdd9fc"
+cover: "../../assets/projects/proofy-evidence.jpg"
+coverAlt: "Proofy 사연·증빙 입력 화면 — 사연 작성과 필요한 서류 안내"
 featured: true
+flow:
+  - "사연·증빙 입력"
+  - "조사 계획"
+  - "Tool Calling"
+  - "근거 검증"
+  - "재분석"
+highlights:
+  - "조사 계획과 Tool Calling 기반 Agent Workflow 설계"
+  - "사용자 주장과 증빙을 대조하는 근거 검증"
+  - "추가 답변을 반영하는 재분석 구조"
 ---
 
 ## 01. 프로젝트 개요
@@ -43,10 +56,17 @@ Proofy는 지급정지 계좌의 명의인이
 사용자 주장과 확인 가능한 자료를 비교하고
 근거가 부족하거나 상충하는 내용을 식별합니다.
 
+![Proofy 증빙 대응표 — 사연의 주장마다 자료와 일치, 자료와 어긋남, 진술만 있음으로 분류](../../assets/projects/proofy-findings.jpg)
+
 ### 재분석 구조
 
 추가 질문에 대한 사용자 답변을 받아
 조사 과정과 분석 결과를 갱신합니다.
+
+분석이 끝나면 결과는 법정 서식의
+이의제기신청서로 정리됩니다.
+
+![Proofy가 생성한 이의제기신청서 — 시연용 샘플 데이터로 작성된 신청인, 지급정지 계좌, 이의제기 사유](../../assets/projects/proofy-form.jpg)
 
 ## 04. 테스트 및 성능 검증
 

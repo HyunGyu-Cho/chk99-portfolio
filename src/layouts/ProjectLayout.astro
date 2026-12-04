@@ -1,226 +1,106 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import ProjectMedia from "../components/ProjectMedia.astro";
+import TableOfContents from "../components/TableOfContents.astro";
 import type { CollectionEntry } from "astro:content";
+import type { MarkdownHeading } from "astro";
 
 interface Props {
   project: CollectionEntry<"projects">;
+  next?: CollectionEntry<"projects">;
+  headings?: MarkdownHeading[];
 }
 
-const { project } = Astro.props;
+const { project, next, headings = [] } = Astro.props;
 const { data } = project;
+
+const facts = [
+  { label: "유형", value: data.projectType },
+  { label: "역할", value: data.role },
+  { label: "기술", value: data.technologies.join(" / ") }
+];
 ---
 
 <BaseLayout
   title={data.title}
   description={data.description}
   fullWidth={true}
+  image={data.cover?.src}
 >
+  <article>
+    <header class="container-page pt-12 md:pt-16" data-reveal-group>
+      <a href="/projects/" class="link-underline meta hover:text-foreground">← 모든 프로젝트</a>
 
-  <section class="mx-auto max-w-6xl
-                  px-6 pt-12">
-
-    <a
-      href="/projects/"
-      class="text-sm text-muted
-             hover:text-accent"
-    >
-      ← All Projects
-    </a>
-
-    <div
-      class="mt-8 rounded-3xl
-             p-8 text-white md:p-16"
-      style={`background-color: ${data.color};`}
-    >
-
-      <p
-        class="text-xs font-semibold
-               tracking-[0.2em]"
-        style={`color: ${data.accent};`}
-      >
-        {data.category}
-      </p>
-
-      <h1 class="mt-8 text-5xl font-bold
-                 tracking-tight md:text-8xl">
-        {data.title}
+      <p class="eyebrow mt-10" data-reveal>{data.category}</p>
+      <h1 class="mt-3 text-[clamp(2.5rem,7vw,4.25rem)] font-bold leading-[1.1] tracking-[-0.04em]" data-reveal="line">
+        <span class="reveal-inner">{data.title}</span>
       </h1>
-
-      <p class="mt-6 text-xl text-white/90
-                md:text-2xl">
+      <p class="mt-4 max-w-2xl text-xl font-semibold leading-snug text-foreground-2 md:text-2xl" data-reveal>
         {data.description}
       </p>
 
-      <div class="mt-8 flex flex-wrap gap-2">
-
-        {data.technologies.map((technology) => (
-          <span
-            class="rounded-full
-                   border border-white/20
-                   px-4 py-1.5 text-xs"
-          >
-            {technology}
-          </span>
-        ))}
-
-      </div>
-
-      <div class="mt-10 flex flex-wrap gap-4">
-
-        <a
-          href={data.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="rounded-full px-6 py-3
-                 font-semibold text-slate-950"
-          style={`background-color: ${data.accent};`}
-        >
-          GitHub ↗
-        </a>
-
-        {data.demo && (
-
-          <a
-            href={data.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="rounded-full border
-                   border-white/30 px-6 py-3"
-          >
-            Demo Video ↗
+      <div class="mt-10 grid gap-6 border-t border-border pt-6 md:grid-cols-[1fr_1fr_2fr_auto] md:items-start" data-reveal>
+        <dl class="contents">
+          {facts.map((fact) => (
+            <div>
+              <dt class="meta !text-xs">{fact.label}</dt>
+              <dd class="mt-1 font-semibold">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="flex flex-wrap gap-3 md:self-center">
+          <a href={data.github} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            GitHub <span class="arrow" aria-hidden="true">↗</span>
           </a>
-
-        )}
-
+          {data.live && (
+            <a href={data.live} target="_blank" rel="noopener noreferrer" class="btn">
+              서비스 바로가기 <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          )}
+          {data.demo && (
+            <a href={data.demo} target="_blank" rel="noopener noreferrer" class="btn">
+              시연 영상 <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
       </div>
+    </header>
 
+    <div class="container-page mt-10 md:mt-14">
+      <ProjectMedia
+        title={data.title}
+        cover={data.cover}
+        coverAlt={data.coverAlt}
+        flow={data.flow}
+        color={data.color}
+        accent={data.accent}
+        aspect={data.cover ? "16 / 9" : "auto"}
+        sizes="(min-width: 1200px) 1120px, 100vw"
+        priority={true}
+        parallax={false}
+      />
     </div>
 
-    <div class="grid gap-6 border-b
-                border-border py-10
-                sm:grid-cols-2">
-
-      <div>
-
-        <p class="text-xs font-medium
-                  tracking-widest text-muted">
-          PROJECT TYPE
-        </p>
-
-        <p class="mt-2 text-lg font-semibold">
-          {data.projectType}
-        </p>
-
+    <div class="container-page grid gap-12 py-16 md:py-20 lg:grid-cols-[minmax(0,1fr)_220px]">
+      <div class="prose project-content min-w-0">
+        <slot />
       </div>
-
-      <div>
-
-        <p class="text-xs font-medium
-                  tracking-widest text-muted">
-          MY ROLE
-        </p>
-
-        <p class="mt-2 text-lg font-semibold">
-          {data.role}
-        </p>
-
-      </div>
-
+      <TableOfContents headings={headings} />
     </div>
-
-  </section>
-
-  <article
-    class="project-content mx-auto
-           max-w-3xl px-6 py-16"
-  >
-    <slot />
   </article>
 
-  <section class="mx-auto max-w-3xl
-                  border-t border-border
-                  px-6 py-12">
-
-    <a
-      href="/projects/"
-      class="font-medium text-accent
-             hover:underline"
-    >
-      ← Back to Projects
-    </a>
-
-  </section>
-
+  {next && next.id !== project.id && (
+    <nav aria-label="다음 프로젝트" class="border-t border-border">
+      <a href={`/projects/${next.id}/`} class="group container-page flex flex-wrap items-end justify-between gap-6 py-14">
+        <span>
+          <span class="eyebrow block">Next Project</span>
+          <span class="mt-2 block text-[clamp(1.8rem,4vw,2.5rem)] font-bold tracking-[-0.035em] transition-colors group-hover:text-accent">
+            {next.data.title}
+          </span>
+          <span class="block text-foreground-2">{next.data.description}</span>
+        </span>
+        <span class="arrow arrow-right text-3xl text-muted group-hover:text-accent" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  )}
 </BaseLayout>
-
-<style>
-  .project-content :global(h2) {
-    margin-top: 3rem;
-    margin-bottom: 1.25rem;
-    font-size: 1.8rem;
-    font-weight: 700;
-    line-height: 1.4;
-    letter-spacing: -0.025em;
-  }
-
-  .project-content :global(h2:first-child) {
-    margin-top: 0;
-  }
-
-  .project-content :global(h3) {
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
-  .project-content :global(p) {
-    margin-bottom: 1.25rem;
-    line-height: 1.9;
-    color: var(--muted);
-  }
-
-  .project-content :global(ul),
-  .project-content :global(ol) {
-    margin: 1.25rem 0;
-    padding-left: 1.5rem;
-    color: var(--muted);
-  }
-
-  .project-content :global(ul) {
-    list-style-type: disc;
-  }
-
-  .project-content :global(ol) {
-    list-style-type: decimal;
-  }
-
-  .project-content :global(li) {
-    margin-bottom: 0.5rem;
-  }
-
-  .project-content :global(a) {
-    color: var(--accent);
-    text-decoration: underline;
-    overflow-wrap: anywhere;
-  }
-
-  .project-content :global(strong) {
-    color: var(--foreground);
-    font-weight: 600;
-  }
-
-  .project-content :global(pre) {
-    margin: 1.5rem 0;
-    padding: 1.25rem;
-    overflow-x: auto;
-    border-radius: 0.75rem;
-  }
-
-  .project-content :global(img) {
-    max-width: 100%;
-    height: auto;
-    margin: 2rem auto;
-    border-radius: 0.75rem;
-  }
-</style>

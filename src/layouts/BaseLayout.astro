@@ -1,10 +1,13 @@
 ---
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import ScrollEffects from "../components/ScrollEffects.astro";
 import SEO from "../components/SEO.astro";
+import { site } from "../config/site";
 
 interface Props {
   title: string;
@@ -13,37 +16,26 @@ interface Props {
   image?: string;
   type?: "website" | "article";
   noindex?: boolean;
+  /** 상단 읽기 진행 바 표시 (기술 문서용) */
+  readingProgress?: boolean;
 }
 
 const {
   title,
-
-  description =
-    "데이터 정합성과 시스템의 신뢰성을 중심으로 금융 IT, 보안, AI Engineering을 탐구하는 개발자 포트폴리오",
-
+  description = site.description,
   fullWidth = false,
-
   image,
-
   type = "website",
-
-  noindex = false
-
+  noindex = false,
+  readingProgress = false
 } = Astro.props;
 ---
 
 <!doctype html>
-
 <html lang="ko">
-
   <head>
-
     <meta charset="UTF-8" />
-
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <SEO
       title={title}
@@ -53,52 +45,44 @@ const {
       noindex={noindex}
     />
 
-    <!-- Theme Initialization -->
-
+    <!-- Theme + reveal 초기화: 첫 페인트 전에 실행해 깜빡임 방지 -->
     <script is:inline>
       (() => {
-
+        const root = document.documentElement;
         let savedTheme = null;
-
         try {
-          savedTheme =
-            localStorage.getItem("theme");
+          savedTheme = localStorage.getItem("theme");
         } catch {}
-
-        const prefersDark =
-          window.matchMedia(
-            "(prefers-color-scheme: dark)"
-          ).matches;
-
-        const theme =
-          savedTheme === "dark" ||
-          savedTheme === "light"
-
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+        root.dataset.theme =
+          savedTheme === "dark" || savedTheme === "light"
             ? savedTheme
+            : prefersDark ? "dark" : "light";
 
-            : prefersDark
-              ? "dark"
-              : "light";
-
-        document.documentElement.dataset.theme =
-          theme;
-
+        // 스크롤 reveal 활성화. 스크립트가 3초 안에 준비되지 않으면 해제해
+        // 콘텐츠가 숨겨진 채로 남지 않게 합니다.
+        if ("IntersectionObserver" in window) {
+          root.classList.add("js");
+          setTimeout(() => {
+            if (!window.__revealReady) root.classList.remove("js");
+          }, 3000);
+        }
       })();
     </script>
-
   </head>
 
-  <body
-    class="flex min-h-screen flex-col
-           bg-background text-foreground"
-  >
+  <body class="flex min-h-screen flex-col bg-background text-foreground">
+    <a href="#main-content" class="skip-link">본문으로 바로 이동</a>
 
-    <a
-      href="#main-content"
-      class="skip-link"
-    >
-      본문으로 바로 이동
-    </a>
+    {readingProgress && (
+      <div
+        id="reading-progress"
+        aria-hidden="true"
+        class="pointer-events-none fixed left-0 top-0 z-[60] h-[2px] w-full origin-left scale-x-0 bg-accent"
+      ></div>
+    )}
 
     <Header />
 
@@ -106,21 +90,14 @@ const {
       id="main-content"
       class:list={[
         "w-full min-w-0 flex-1",
-
-        fullWidth
-          ? ""
-          : "mx-auto max-w-6xl px-5 py-12 sm:px-6"
+        !fullWidth && "container-page py-16 md:py-24"
       ]}
     >
-
       <slot />
-
     </main>
 
     <Footer />
 
     <ScrollEffects />
-
   </body>
-
 </html>

@@ -1,57 +1,34 @@
-<section
-  id="about"
-  class="border-t border-border"
->
+---
+// 개발 철학: 짧은 3단 원칙
+const principles = [
+  {
+    title: "문제를 먼저 정의합니다",
+    description:
+      "기술을 고르기 전에 해결하려는 문제가 무엇인지, 그 기술이 왜 적합한지 고민합니다."
+  },
+  {
+    title: "근거로 선택합니다",
+    description:
+      "대안을 비교하고, 선택의 이유와 감수한 트레이드오프를 기록합니다."
+  },
+  {
+    title: "실험으로 검증합니다",
+    description:
+      "구현 결과를 테스트와 실험으로 확인하고, 한계도 함께 밝힙니다."
+  }
+];
+---
 
-  <div class="mx-auto grid max-w-6xl
-              gap-12 px-6 py-24
-              md:grid-cols-2 md:py-32">
+<section id="about" aria-labelledby="about-title">
+  <div class="container-page grid gap-10 py-16 md:py-20 lg:grid-cols-[200px_repeat(3,minmax(0,1fr))]" data-reveal-group>
+    <h2 id="about-title" class="eyebrow pt-1" data-reveal>How I work</h2>
 
-    <div data-reveal>
-
-      <p class="mb-6 text-sm font-medium
-                tracking-widest text-accent">
-        01 / ABOUT ME
-      </p>
-
-      <h2 class="text-4xl font-bold
-                 leading-tight tracking-tight
-                 md:text-5xl">
-
-        기술보다 문제를
-        <br />
-        먼저 생각합니다.
-
-      </h2>
-
-    </div>
-
-    <div
-      data-reveal
-      style="--reveal-delay: 150ms"
-      class="space-y-6 text-lg
-             leading-relaxed text-muted"
-    >
-
-      <p>
-        새로운 기술을 도입하기 전에 해결하려는
-        문제가 무엇인지 정의하고, 그 기술이
-        적합한 이유를 고민합니다.
-      </p>
-
-      <p>
-        구현 결과를 테스트와 실험으로 검증하며,
-        데이터 정합성과 시스템의 신뢰성을
-        중심으로 개발 역량을 확장하고 있습니다.
-      </p>
-
-      <p>
-        현재는 백엔드 개발을 기반으로 금융 IT,
-        보안 및 AI Engineering을 학습하고 있습니다.
-      </p>
-
-    </div>
-
+    {principles.map((item, index) => (
+      <div data-reveal>
+        <p class="font-mono text-[13px] text-accent">{String(index + 1).padStart(2, "0")}</p>
+        <h3 class="mt-2 text-xl font-bold tracking-[-0.02em]">{item.title}</h3>
+        <p class="mt-2 text-base leading-[1.75] text-foreground-2">{item.description}</p>
+      </div>
+    ))}
   </div>
-
 </section>
