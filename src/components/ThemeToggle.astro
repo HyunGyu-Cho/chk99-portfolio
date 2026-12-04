@@ -1,0 +1,51 @@
+<button
+  id="theme-toggle"
+  type="button"
+  aria-label="다크 모드 전환"
+  aria-pressed="false"
+  class="flex h-9 w-9 items-center justify-center
+         rounded-lg border border-border
+         text-muted transition-colors
+         hover:text-accent"
+>
+  <span id="theme-icon" aria-hidden="true">☀</span>
+</button>
+
+<script>
+  const button = document.getElementById("theme-toggle");
+  const icon = document.getElementById("theme-icon");
+
+  function updateIcon() {
+    const isDark =
+      document.documentElement.dataset.theme === "dark";
+
+    if (icon) {
+      icon.textContent = isDark ? "☀" : "☾";
+    }
+
+    button?.setAttribute(
+      "aria-pressed",
+      String(isDark)
+    );
+  }
+
+  updateIcon();
+
+  button?.addEventListener("click", () => {
+    const currentTheme =
+      document.documentElement.dataset.theme;
+
+    const nextTheme =
+      currentTheme === "dark" ? "light" : "dark";
+
+    document.documentElement.dataset.theme = nextTheme;
+
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch {
+      // 저장이 제한되어도 테마 전환은 유지
+    }
+
+    updateIcon();
+  });
+</script>
