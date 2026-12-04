@@ -36,6 +36,8 @@ export const activities: Activity[] = [
     period: "2026.03 — 2026.04",
     description:
       "REST API 명세 작성, MyBatis 기반 S/W 활용률 통계 API 구현, 공휴일 API 연동과 테스트 코드를 작성했습니다.",
-    links: []
+    links: [
+      { label: "Comento", href: "https://github.com/HyunGyu-Cho/Comento", external: true }
+    ]
   }
 ];

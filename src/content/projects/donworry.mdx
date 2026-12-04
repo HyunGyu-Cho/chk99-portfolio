@@ -197,6 +197,10 @@ AI를 정해 둔 틀(하네스) 안에서 통제하며 쓰는 것입니다.
 <Kicker>결과</Kicker>
 ML 점수는 보안 직원 화면에 참고 값으로만 보입니다.
 
+발표 전에는 화면과 문서에 적힌 ML 수치를 실제 실험 기록과 다시 대조했습니다.
+"규칙 대비 약 3.8배"가 이전 모델(rf-v1)의 값으로 남아 있어 현재 모델 기준인 약 3.6배(오탐 5건 기준 64 → 229건)로 고쳤고,
+XGBoost를 고르지 않은 이유와 ML 채점까지 걸리는 시간 안내(약 30초 → 30~60초)도 실제 근거에 맞게 정정했습니다([PR #832](https://github.com/team-sweethan/DonWorry/pull/832)).
+
 <Figure
   src={fdsCard}
   alt="DonWorry 서비스 화면의 FDS 위험 점수 카드 — 탐지 룰별 적중 여부와 REVIEW 판정"
@@ -219,4 +223,5 @@ AI를 붙일 때는 "무엇을 AI에게 맡기지 않을지"를 정하는 것이
 - [ADR-0009 — AI 조사 호출 구조](https://github.com/team-sweethan/DonWorry/blob/dev/docs/decisions/0009-ai-investigation-call-structure.md)
 - [ADR-0082 — 보안 직원 고객정보 접근 보안](https://github.com/team-sweethan/DonWorry/blob/dev/docs/decisions/0082-insider-access-security.md)
 - [FDS ML 실험 저장소](https://github.com/HyunGyu-Cho/fds-ml)
+- [PR #832 — ML 수치와 근거 정정](https://github.com/team-sweethan/DonWorry/pull/832)
 - [서비스 시연 영상](https://youtu.be/8euEIIDH7UE)

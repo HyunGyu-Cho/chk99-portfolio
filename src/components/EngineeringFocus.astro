@@ -17,45 +17,45 @@ const titleOf = new Map(projects.map((p) => [p.id, p.data.title]));
     />
 
     <ul class="border-t border-border" data-reveal-group>
-      {engineeringCases.map((item) => {
-        const names = item.projects.map((id) => titleOf.get(id) ?? id);
-        const single = item.projects.length === 1;
-        const content = (
-          <>
-            <span class="font-mono text-xs tracking-[0.04em] text-accent">{item.area}</span>
-            <span>
-              <span class="block text-[19px] font-semibold tracking-[-0.02em]">{item.title}</span>
-              <span class="mt-1 block text-[15px] leading-relaxed text-foreground-2">{item.description}</span>
-            </span>
-          </>
-        );
-        const rowClass =
-          "row-link group grid gap-1 px-3 py-5 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:py-6";
-
-        return (
-          <li class="border-b border-border" data-reveal>
-            {single ? (
-              <a href={`/projects/${item.projects[0]}/`} class={rowClass}>
-                {content}
-                <span class="meta md:text-right">
-                  {names[0]} <span class="arrow" aria-hidden="true">↗</span>
-                </span>
+      {engineeringCases.map((item) => (
+        <li
+          class="grid gap-2 border-b border-border px-3 py-5 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:py-6"
+          data-reveal
+        >
+          <span class="font-mono text-xs tracking-[0.04em] text-accent">{item.area}</span>
+          <div>
+            <a
+              href={item.evidence.href}
+              target="_blank"
+              rel="noopener"
+              class="group inline text-[19px] font-semibold tracking-[-0.02em] hover:text-accent"
+              aria-label={`${item.title} — 근거 기록: ${item.evidence.label} (새 창)`}
+            >
+              {item.title}
+              <span class="arrow text-[15px] text-foreground-3" aria-hidden="true">↗</span>
+            </a>
+            <p class="mt-1 text-[15px] leading-relaxed text-foreground-2">{item.description}</p>
+            <p class="meta mt-2 flex flex-wrap gap-x-3 gap-y-1">
+              <span>근거</span>
+              {[item.evidence, ...(item.moreEvidence ?? [])].map((link) => (
+                <a href={link.href} target="_blank" rel="noopener" class="link-underline hover:text-foreground">
+                  {link.label}
+                </a>
+              ))}
+            </p>
+          </div>
+          <span class="meta flex gap-3 md:justify-end">
+            {item.projects.map((project) => (
+              <a
+                href={`/projects/${project.id}/${project.section ? `#${project.section}` : ""}`}
+                class="link-underline hover:text-foreground"
+              >
+                {titleOf.get(project.id) ?? project.id} <span aria-hidden="true">→</span>
               </a>
-            ) : (
-              <div class={rowClass}>
-                {content}
-                <span class="meta flex gap-3 md:justify-end">
-                  {item.projects.map((id, index) => (
-                    <a href={`/projects/${id}/`} class="link-underline hover:text-foreground">
-                      {names[index]} <span class="arrow" aria-hidden="true">↗</span>
-                    </a>
-                  ))}
-                </span>
-              </div>
-            )}
-          </li>
-        );
-      })}
+            ))}
+          </span>
+        </li>
+      ))}
     </ul>
   </div>
 </section>
