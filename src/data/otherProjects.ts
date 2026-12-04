@@ -48,9 +48,9 @@ export const otherProjects: OtherProject[] = [
     ]
   },
   {
-    title: "인공지능개론 과제",
+    title: "머신러닝·딥러닝 학습",
     description:
-      "데이터 분석(Cars93), 분류(Wine), 군집(K-means·계층적 군집), CIFAR-10 CNN 이미지 분류를 실습했습니다.",
+      "데이터 분석과 시각화, 분류 모델 비교, 군집(K-means·계층적 군집), CNN 이미지 분류(CIFAR-10)를 직접 실습하며 정리했습니다.",
     stack: ["Python", "pandas", "scikit-learn", "TensorFlow"],
     links: [
       { label: "분석", href: "https://github.com/HyunGyu-Cho/AI_Assignment1", external: true },
@@ -69,9 +69,9 @@ export const otherProjects: OtherProject[] = [
     ]
   },
   {
-    title: "컴퓨터비전 과제",
+    title: "컴퓨터비전 학습",
     description:
-      "체스보드 영상으로 카메라 캘리브레이션과 렌즈 왜곡 보정을 수행하고, 카메라 자세를 추정해 영상 위에 AR 도형을 표시했습니다.",
+      "카메라 캘리브레이션과 렌즈 왜곡 보정, 카메라 자세 추정을 공부하며 체스보드 영상 위에 AR 도형을 표시하는 데까지 정리했습니다.",
     stack: ["Python", "OpenCV"],
     links: [
       { label: "캘리브레이션", href: "https://github.com/HyunGyu-Cho/CalibAndCorrect", external: true },
