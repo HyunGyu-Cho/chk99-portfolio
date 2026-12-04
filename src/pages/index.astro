@@ -5,6 +5,10 @@ import Hero from "../components/Hero.astro";
 import AboutSection from "../components/AboutSection.astro";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import EngineeringFocus from "../components/EngineeringFocus.astro";
+
+import DevelopmentJourney from "../components/DevelopmentJourney.astro";
+import NotesSection from "../components/NotesSection.astro";
+import ContactSection from "../components/ContactSection.astro";
 ---
 
 <BaseLayout
@@ -13,10 +17,15 @@ import EngineeringFocus from "../components/EngineeringFocus.astro";
   fullWidth={true}
 >
 
-  <Hero />
+  <!-- Hero -->
+  <div id="top">
+    <Hero />
+  </div>
 
+  <!-- About -->
   <AboutSection />
 
+  <!-- Selected Projects -->
   <div
     id="projects"
     class="mx-auto max-w-6xl px-6"
@@ -24,11 +33,21 @@ import EngineeringFocus from "../components/EngineeringFocus.astro";
     <FeaturedProjects />
   </div>
 
+  <!-- Engineering -->
   <div
     id="engineering"
     class="mx-auto max-w-6xl px-6"
   >
     <EngineeringFocus />
   </div>
+
+  <!-- Development Journey -->
+  <DevelopmentJourney />
+
+  <!-- Engineering Notes -->
+  <NotesSection />
+
+  <!-- Contact -->
+  <ContactSection />
 
 </BaseLayout>

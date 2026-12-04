@@ -1,0 +1,201 @@
+---
+const roadmap = [
+  {
+    title: "서비스 기획 및 초기 설계",
+    description: "PG 업무 분석, 시스템 경계 및 아키텍처 설계",
+    status: "completed"
+  },
+  {
+    title: "가맹점 연동 및 모의 금융기관",
+    description: "가맹점 도메인, API 인증, 모의 카드사 구현",
+    status: "in-progress"
+  },
+  {
+    title: "결제·환불·정산 시스템",
+    description: "금융 거래 생명주기 및 장애 대응 구조",
+    status: "planned"
+  },
+  {
+    title: "보안 및 AI Agent 고도화",
+    description: "권한 통제, 이상행동 조사 및 운영 자동화",
+    status: "planned"
+  }
+];
+---
+
+<section
+  id="journey"
+  class="border-t border-border bg-surface"
+>
+
+  <div class="mx-auto max-w-6xl
+              px-6 py-24 md:py-32">
+
+    <div class="mb-14" data-reveal>
+
+      <p class="mb-6 text-sm font-medium
+                tracking-widest text-accent">
+        04 / DEVELOPMENT JOURNEY
+      </p>
+
+      <h2 class="text-5xl font-bold
+                 tracking-tight md:text-7xl">
+        Always evolving.
+      </h2>
+
+      <p class="mt-6 max-w-2xl
+                text-lg text-muted">
+        프로젝트의 완성에서 멈추지 않고,
+        새로운 문제를 발견하며 시스템을 발전시킵니다.
+      </p>
+
+    </div>
+
+    <article
+      data-reveal
+      class="rounded-3xl border border-border
+             bg-background p-8 md:p-12"
+    >
+
+      <div class="flex flex-wrap items-center
+                  justify-between gap-4">
+
+        <div class="flex items-center gap-3">
+
+          <span
+            class="h-2.5 w-2.5 animate-pulse
+                   rounded-full bg-accent
+                   motion-reduce:animate-none"
+            aria-hidden="true"
+          ></span>
+
+          <span class="text-xs font-semibold
+                       tracking-widest text-accent">
+            CURRENTLY BUILDING
+          </span>
+
+        </div>
+
+        <span class="text-sm text-muted">
+          2026 — Present
+        </span>
+
+      </div>
+
+      <h3 class="mt-8 text-4xl font-bold
+                 tracking-tight md:text-6xl">
+        DonWorry 2.0
+      </h3>
+
+      <p class="mt-5 text-xl font-medium">
+        금융 거래 생명주기를 중심으로 확장하는 PG 플랫폼
+      </p>
+
+      <p class="mt-5 max-w-3xl
+                leading-relaxed text-muted">
+
+        기존 DonWorry의 결제 및 이상거래 대응 시스템을
+        기반으로 환불, 정산, 가맹점 관리,
+        모의 금융기관 및 보안 운영까지 확장하고 있습니다.
+
+        기술적 선택부터 실제 구현까지 직접 검증하는
+        개인 프로젝트입니다.
+
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-2">
+
+        {[
+          "Java",
+          "Spring Boot",
+          "MySQL",
+          "Docker",
+          "Modular Monolith"
+        ].map((technology) => (
+          <span
+            class="rounded-full border border-border
+                   px-4 py-1.5 text-xs text-muted"
+          >
+            {technology}
+          </span>
+        ))}
+
+      </div>
+
+      <div class="mt-12 border-t
+                  border-border pt-8">
+
+        <h4 class="mb-8 text-sm font-semibold
+                   tracking-widest text-muted">
+          DEVELOPMENT ROADMAP
+        </h4>
+
+        <ol class="space-y-7">
+
+          {roadmap.map((item) => (
+            <li class="flex items-start gap-4">
+
+              <span
+                aria-hidden="true"
+                class:list={[
+                  "mt-1 flex h-7 w-7 shrink-0",
+                  "items-center justify-center",
+                  "rounded-full border text-xs",
+
+                  item.status === "completed"
+                    ? "border-accent bg-accent text-background"
+                    : item.status === "in-progress"
+                      ? "border-accent text-accent"
+                      : "border-border text-muted"
+                ]}
+              >
+                {
+                  item.status === "completed"
+                    ? "✓"
+                    : item.status === "in-progress"
+                      ? "●"
+                      : "○"
+                }
+              </span>
+
+              <div class="flex-1">
+
+                <p class="font-semibold">
+                  {item.title}
+                </p>
+
+                <p class="mt-1 text-sm text-muted">
+                  {item.description}
+                </p>
+
+              </div>
+
+              <span
+                class:list={[
+                  "text-xs",
+                  item.status === "planned"
+                    ? "text-muted"
+                    : "text-accent"
+                ]}
+              >
+                {
+                  item.status === "completed"
+                    ? "완료"
+                    : item.status === "in-progress"
+                      ? "진행 중"
+                      : "예정"
+                }
+              </span>
+
+            </li>
+          ))}
+
+        </ol>
+
+      </div>
+
+    </article>
+
+  </div>
+
+</section>

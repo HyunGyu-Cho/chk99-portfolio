@@ -2,10 +2,12 @@
 import ThemeToggle from "./ThemeToggle.astro";
 
 const navItems = [
+  { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
   { label: "Engineering", href: "/#engineering" },
-  { label: "Notes", href: "/notes" },
-  { label: "About", href: "/#about" },
+  { label: "Journey", href: "/#journey" },
+  { label: "Notes", href: "/#notes" },
+  { label: "Contact", href: "/#contact" }
 ];
 ---
 
@@ -14,8 +16,10 @@ const navItems = [
          border-border bg-background/85
          backdrop-blur-xl"
 >
-  <div class="mx-auto flex max-w-6xl flex-wrap
-              items-center justify-between gap-4
+
+  <div class="mx-auto flex max-w-6xl
+              flex-wrap items-center
+              justify-between gap-4
               px-6 py-5">
 
     <a
@@ -27,8 +31,8 @@ const navItems = [
 
     <nav
       aria-label="Main navigation"
-      class="flex flex-wrap items-center gap-4
-             md:gap-6"
+      class="flex flex-wrap items-center
+             gap-4 md:gap-6"
     >
 
       {navItems.map((item) => (
@@ -41,19 +45,10 @@ const navItems = [
         </a>
       ))}
 
-      <a
-        href="https://github.com/HyunGyu-Cho"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-sm text-muted
-               transition-colors hover:text-accent"
-      >
-        GitHub
-      </a>
-
       <ThemeToggle />
 
     </nav>
 
   </div>
+
 </header>
