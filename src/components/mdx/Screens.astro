@@ -1,0 +1,28 @@
+---
+// 모바일 화면 캡처를 나란히 보여 줍니다(원본 해상도 그대로).
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  items: { src: ImageMetadata; alt: string; caption: string }[];
+  source?: { label: string; href: string };
+}
+
+const { items, source } = Astro.props;
+---
+
+<figure class="figure screens">
+  <div class="screens-grid">
+    {items.map((item) => (
+      <div>
+        <Image src={item.src} alt={item.alt} class="screen-img" />
+        <p class="screen-caption">{item.caption}</p>
+      </div>
+    ))}
+  </div>
+  {source && (
+    <figcaption>
+      <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label} ↗</a>
+    </figcaption>
+  )}
+</figure>

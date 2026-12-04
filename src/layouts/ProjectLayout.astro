@@ -14,6 +14,8 @@ interface Props {
 const { project, next, headings = [] } = Astro.props;
 const { data } = project;
 
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
 const facts = [
   { label: "유형", value: data.projectType },
   { label: "역할", value: data.role },
@@ -66,6 +68,34 @@ const facts = [
       </div>
     </header>
 
+    {(data.highlights.length > 0 || data.metrics.length > 0) && (
+      <section class="container-page mt-10 md:mt-12" aria-labelledby="summary-title" data-reveal>
+        <div class="grid gap-8 rounded-[var(--radius-md)] border border-border bg-surface p-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:p-8">
+          <div>
+            <h2 id="summary-title" class="eyebrow !text-xs">At a glance · 한눈에 보기</h2>
+            <ol class="mt-4 space-y-3">
+              {data.highlights.map((item, i) => (
+                <li class="flex gap-3 text-[17px] font-semibold leading-snug">
+                  <span class="meta mt-0.5 shrink-0 !text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          {data.metrics.length > 0 && (
+            <dl class="grid content-start gap-4 border-t border-border pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+              {data.metrics.map((m) => (
+                <div class="flex flex-col-reverse">
+                  <dt class="mt-0.5 text-[14px] leading-snug text-muted">{m.label}</dt>
+                  <dd class="text-2xl font-bold tracking-[-0.03em]">{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </section>
+    )}
+
     <div class="container-page mt-10 md:mt-14">
       <ProjectMedia
         title={data.title}
@@ -83,6 +113,16 @@ const facts = [
 
     <div class="container-page grid gap-12 py-16 md:py-20 lg:grid-cols-[minmax(0,1fr)_220px]">
       <div class="prose project-content min-w-0">
+        {toc.length > 0 && (
+          <details class="mobile-toc lg:hidden">
+            <summary>목차</summary>
+            <ol>
+              {toc.map((h) => (
+                <li class:list={[h.depth === 3 && "pl-4"]}><a href={`#${h.slug}`}>{h.text}</a></li>
+              ))}
+            </ol>
+          </details>
+        )}
         <slot />
       </div>
       <TableOfContents headings={headings} />

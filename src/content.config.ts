@@ -42,7 +42,9 @@ const projects = defineCollection({
       // 이미지가 없을 때 대체 화면에 표시할 시스템 흐름
       flow: z.array(z.string()).default([]),
       // 핵심 기여 요약 (카드에 표시)
-      highlights: z.array(z.string()).default([])
+      highlights: z.array(z.string()).default([]),
+      // 상세 페이지 "한눈에 보기"의 근거 수치. label에 조건(기준·데이터)을 밝힙니다.
+      metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([])
     })
 });
 

@@ -1,0 +1,40 @@
+---
+// 본문 그림. 다이어그램은 다크 모드에서도 읽히도록 흰 바탕 카드에 담고, 누르면 원본 크기로 열립니다.
+// 출처(저장소 문서)가 있으면 함께 밝힙니다.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  source?: { label: string; href: string };
+  diagram?: boolean;
+  maxWidth?: number;
+}
+
+const { src, alt, caption, source, diagram = false, maxWidth } = Astro.props;
+---
+
+<figure class:list={["figure", diagram && "figure-diagram"]} style={maxWidth ? `--figure-max:${maxWidth}px` : undefined}>
+  <div class="figure-frame">
+    {diagram ? (
+      <a href={src.src} target="_blank" rel="noopener" class="figure-zoom" aria-label={`${alt} — 원본 크기로 보기`}>
+        <Image src={src} alt={alt} widths={[680, 1360]} sizes="(min-width: 768px) 680px, 100vw" />
+      </a>
+    ) : (
+      <Image src={src} alt={alt} widths={[680, 1360]} sizes="(min-width: 768px) 680px, 100vw" />
+    )}
+  </div>
+  {(caption || source) && (
+    <figcaption>
+      {caption}
+      {source && (
+        <>
+          {caption && " · "}
+          <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label} ↗</a>
+        </>
+      )}
+    </figcaption>
+  )}
+</figure>

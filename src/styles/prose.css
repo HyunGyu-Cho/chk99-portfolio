@@ -143,3 +143,162 @@
   border: 0;
   border-top: 1px solid var(--border);
 }
+
+/* ---- 프로젝트 상세: 사례 구조와 그림 ---- */
+
+.prose h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.prose h2 + h3 {
+  margin-top: 1.5rem;
+}
+
+.prose .kicker {
+  margin: 1.5rem 0 0.4rem;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.prose .kicker + p,
+.prose .kicker + ul {
+  margin-top: 0;
+}
+
+.prose .figure {
+  margin: 2rem 0;
+}
+
+.prose .figure-frame {
+  max-width: var(--figure-max, 100%);
+  margin-inline: auto;
+}
+
+.prose .figure img {
+  margin: 0;
+  width: 100%;
+}
+
+.prose .figure-diagram .figure-frame {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.prose .figure-diagram img {
+  border: 0;
+  border-radius: 0;
+}
+
+.prose figcaption {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.prose .screens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 300px));
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.prose .screen-img {
+  margin: 0;
+  width: 100%;
+  max-width: 300px;
+}
+
+.prose .screen-caption {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.prose .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.prose .stat {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.prose .stat-label {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.prose .stat-value {
+  margin-top: 0.35rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.prose details {
+  margin: 1.25rem 0;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.prose summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.prose details[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+.prose details > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .mobile-toc {
+  margin: 0 0 2.5rem;
+}
+
+.prose .mobile-toc ol {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.prose .mobile-toc li {
+  margin-bottom: 0.3rem;
+}
+
+.prose .mobile-toc a {
+  color: var(--foreground-2);
+  text-decoration: none;
+}
+
+.prose td:first-child {
+  min-width: 8.5em;
+}
+
+.prose .figure-zoom {
+  display: block;
+  cursor: zoom-in;
+}
