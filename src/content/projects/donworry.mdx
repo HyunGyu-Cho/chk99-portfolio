@@ -12,7 +12,7 @@ technologies:
   - MariaDB
 github: "https://github.com/team-sweethan/DonWorry"
 demo: "https://youtu.be/8euEIIDH7UE"
-role: "AI 조사 및 FDS ML"
+role: "AI 조사·FDS ML · 프로젝트 기반 세팅"
 projectType: "팀 프로젝트"
 color: "#0b1220"
 accent: "#e9cd85"
@@ -25,6 +25,7 @@ flow:
   - "AI 조사 보고서"
   - "담당자 판단"
 highlights:
+  - "프로젝트 기반과 AI 협업 하네스 구축"
   - "이상거래 조사를 지원하는 AI 보고서 구조 설계"
   - "합성 금융 데이터로 FDS 모델 탐지 성능 비교"
   - "ML Shadow Mode로 실제 결제 판정 경로와 분리"
@@ -44,6 +45,27 @@ PG 시스템 프로토타입입니다.
 - MariaDB 기반 데이터 관리
 
 ## 03. 개인 기여 및 핵심 구현
+
+### 프로젝트 기반과 개발 하네스
+
+저장소의 초기 구조를 세팅했습니다.
+
+- Spring Boot + Spring Modulith 기반 **모듈 5개 골격**과 React·FastAPI 초안 구조
+- 개발용 MariaDB Docker Compose 구성
+- 모듈 경계를 검사하는 `ModularityTests`, 모듈 안 계층 규칙을 검사하는 `ArchitectureTests`
+- 서비스별 CI(backend·frontend·ai-server), 바뀌지 않은 서비스의 검사 생략, 문서 링크 검사
+
+6명이 모두 AI 코딩 도구를 쓰는 환경이었기 때문에,
+사람마다 AI에게 다른 규칙으로 일을 시키면
+코드 스타일과 구조가 금방 흩어집니다.
+그래서 세 가지를 목표로 했습니다.
+
+- 6명이 같은 규칙으로 작업하도록 기준을 문서로 맞춘다
+- 여러 사람이 만들어도 한 사람이 개발한 것 같은 일관성을 유지한다
+- AI를 정해 둔 틀(하네스) 안에서 명확하게 통제하며 사용한다
+
+이를 위해 `AGENTS.md`·`CLAUDE.md`에 작업 순서와 규칙을 정리하고,
+코딩 컨벤션과 PR 템플릿을 만들어 CI 검사와 연결했습니다.
 
 ### AI 기반 이상거래 조사
 
