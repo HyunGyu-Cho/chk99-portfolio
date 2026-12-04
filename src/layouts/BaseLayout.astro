@@ -1,6 +1,9 @@
 ---
 import "../styles/global.css";
 
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
 interface Props {
   title: string;
   description?: string;
@@ -8,7 +11,7 @@ interface Props {
 
 const {
   title,
-  description = "개발자 조현규 포트폴리오"
+  description = "CHK99 Developer Portfolio"
 } = Astro.props;
 ---
 
@@ -16,15 +19,25 @@ const {
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
     <meta name="description" content={description} />
     <title>{title} | CHK99</title>
   </head>
 
-  <body>
-    <main>
+  <body class="flex min-h-screen flex-col
+               bg-slate-950 text-slate-100">
+
+    <Header />
+
+    <main class="mx-auto w-full max-w-6xl
+                 flex-1 px-6 py-12">
       <slot />
     </main>
+
+    <Footer />
+
   </body>
 </html>
