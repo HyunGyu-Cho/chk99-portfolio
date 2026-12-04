@@ -1,11 +1,12 @@
 ---
 import SectionHeading from "./SectionHeading.astro";
 import { activities } from "../data/activities";
+import { certifications } from "../data/certifications";
 ---
 
 <section id="activities" class="border-t border-border" aria-labelledby="activities-title">
   <div class="container-page py-20 md:py-28">
-    <SectionHeading id="activities-title" eyebrow="Education & Activities" title="교육 및 활동" />
+    <SectionHeading id="activities-title" eyebrow="Education & Certifications" title="교육 · 활동 · 자격" />
 
     <ul class="border-t border-border" data-reveal-group>
       {activities.map((item) => (
@@ -35,6 +36,19 @@ import { activities } from "../data/activities";
               ))}
             </span>
           )}
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="eyebrow mb-4 mt-14 md:mt-16" data-reveal>Certifications</h3>
+    <ul class="border-t border-border" data-reveal-group>
+      {certifications.map((cert) => (
+        <li
+          class="grid gap-1 border-b border-border px-3 py-4 md:grid-cols-[150px_minmax(0,1fr)] md:items-baseline md:gap-8"
+          data-reveal
+        >
+          <span class="meta !text-xs">{cert.date}</span>
+          <span class="text-lg font-semibold tracking-[-0.02em]">{cert.name}</span>
         </li>
       ))}
     </ul>
