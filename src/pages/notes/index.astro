@@ -1,0 +1,346 @@
+---
+import { getCollection } from "astro:content";
+
+import BaseLayout
+  from "../../layouts/BaseLayout.astro";
+
+const categories = [
+  "All",
+  "Backend",
+  "Database",
+  "CS",
+  "Security",
+  "Finance",
+  "AI",
+  "Infra"
+];
+
+const notes = (
+  await getCollection(
+    "notes",
+    ({ data }) => !data.draft
+  )
+).sort(
+  (a, b) =>
+    b.data.publishedAt.valueOf() -
+    a.data.publishedAt.valueOf()
+);
+
+const formatDate = (date: Date) =>
+  date.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title="Engineering Notes"
+  description="개발 기술, 시스템 설계 및 학습 기록"
+>
+
+  <section class="py-12 md:py-20">
+
+    <!-- Page Heading -->
+
+    <p class="mb-6 text-sm font-medium
+              tracking-widest text-accent">
+      KNOWLEDGE BASE
+    </p>
+
+    <h1 class="text-5xl font-bold
+               tracking-tight md:text-7xl">
+      Engineering Notes.
+    </h1>
+
+    <p class="mt-6 max-w-2xl text-lg text-muted">
+      개발 과정에서 마주한 문제와 기술적 판단,
+      학습 및 실험의 결과를 기록합니다.
+    </p>
+
+    <!-- Search -->
+
+    <div class="mt-12">
+
+      <label
+        for="note-search"
+        class="mb-3 block text-sm
+               font-medium text-muted"
+      >
+        기술 문서 검색
+      </label>
+
+      <input
+        id="note-search"
+        type="search"
+        placeholder="제목, 기술, 키워드 검색..."
+        class="w-full rounded-xl border
+               border-border bg-surface
+               px-5 py-4 text-foreground
+               placeholder:text-muted
+               focus:border-accent"
+      />
+
+    </div>
+
+    <!-- Category Filter -->
+
+    <div
+      id="category-filters"
+      class="mt-6 flex flex-wrap gap-2"
+      aria-label="기술 분야 필터"
+    >
+
+      {categories.map((category) => (
+        <button
+          type="button"
+          data-category={category}
+          aria-pressed={category === "All"
+            ? "true"
+            : "false"}
+          class="category-button
+                 rounded-full border
+                 border-border px-4 py-2
+                 text-sm transition-colors"
+        >
+          {category}
+        </button>
+      ))}
+
+    </div>
+
+    <!-- Result Count -->
+
+    <p
+      id="note-count"
+      class="mt-8 text-sm text-muted"
+      aria-live="polite"
+    >
+      {notes.length} articles
+    </p>
+
+    <!-- Note List -->
+
+    <div class="mt-6 divide-y
+                divide-border border-y
+                border-border">
+
+      {notes.map(({ id, data }) => (
+
+        <article
+          data-note
+          data-note-category={data.category}
+          data-search={[
+            data.title,
+            data.description,
+            data.category,
+            ...data.tags
+          ].join(" ").toLowerCase()}
+          class="py-8"
+        >
+
+          <a
+            href={`/notes/${id}/`}
+            class="group block"
+          >
+
+            <div class="flex items-center
+                        justify-between gap-6">
+
+              <div class="min-w-0 flex-1">
+
+                <div class="flex flex-wrap
+                            items-center gap-3">
+
+                  <span class="text-xs font-semibold
+                               tracking-widest
+                               text-accent">
+                    {data.category.toUpperCase()}
+                  </span>
+
+                  <time
+                    datetime={data.publishedAt.toISOString()}
+                    class="text-xs text-muted"
+                  >
+                    {formatDate(data.publishedAt)}
+                  </time>
+
+                </div>
+
+                <h2 class="mt-4 text-2xl
+                           font-bold tracking-tight
+                           transition-colors
+                           group-hover:text-accent">
+
+                  {data.title}
+
+                </h2>
+
+                <p class="mt-3 text-muted">
+                  {data.description}
+                </p>
+
+                <div class="mt-5 flex
+                            flex-wrap gap-2">
+
+                  {data.tags.map((tag) => (
+                    <span
+                      class="rounded-full border
+                             border-border
+                             px-3 py-1
+                             text-xs text-muted"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+
+                </div>
+
+              </div>
+
+              <span
+                aria-hidden="true"
+                class="shrink-0 text-2xl
+                       text-muted
+                       transition-colors
+                       group-hover:text-accent"
+              >
+                ↗
+              </span>
+
+            </div>
+
+          </a>
+
+        </article>
+
+      ))}
+
+    </div>
+
+    <!-- Empty State -->
+
+    <div
+      id="empty-state"
+      hidden={notes.length > 0}
+      class="py-20 text-center"
+    >
+
+      <p class="text-lg font-medium">
+        해당하는 기술 문서가 없습니다.
+      </p>
+
+      <p class="mt-3 text-sm text-muted">
+        다른 카테고리 또는 검색어를 선택해 주세요.
+      </p>
+
+    </div>
+
+  </section>
+
+</BaseLayout>
+
+<script>
+  const buttons =
+    document.querySelectorAll<HTMLButtonElement>(
+      ".category-button"
+    );
+
+  const notes =
+    document.querySelectorAll<HTMLElement>(
+      "[data-note]"
+    );
+
+  const searchInput =
+    document.querySelector<HTMLInputElement>(
+      "#note-search"
+    );
+
+  const emptyState =
+    document.getElementById("empty-state");
+
+  const count =
+    document.getElementById("note-count");
+
+  let selectedCategory = "All";
+
+  function filterNotes() {
+
+    const keyword =
+      searchInput?.value.trim().toLowerCase() ?? "";
+
+    let visibleCount = 0;
+
+    notes.forEach((note) => {
+
+      const categoryMatched =
+        selectedCategory === "All" ||
+        note.dataset.noteCategory ===
+          selectedCategory;
+
+      const keywordMatched =
+        (note.dataset.search ?? "")
+          .includes(keyword);
+
+      const visible =
+        categoryMatched && keywordMatched;
+
+      note.hidden = !visible;
+
+      if (visible) {
+        visibleCount++;
+      }
+
+    });
+
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0;
+    }
+
+    if (count) {
+      count.textContent =
+        `${visibleCount} articles`;
+    }
+
+  }
+
+  buttons.forEach((button) => {
+
+    button.addEventListener("click", () => {
+
+      selectedCategory =
+        button.dataset.category ?? "All";
+
+      buttons.forEach((item) => {
+        item.setAttribute(
+          "aria-pressed",
+          String(item === button)
+        );
+      });
+
+      filterNotes();
+
+    });
+
+  });
+
+  searchInput?.addEventListener(
+    "input",
+    filterNotes
+  );
+
+  filterNotes();
+</script>
+
+<style>
+  .category-button {
+    color: var(--muted);
+  }
+
+  .category-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .category-button[aria-pressed="true"] {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--background);
+  }
+</style>

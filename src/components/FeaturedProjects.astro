@@ -1,89 +1,13 @@
 ---
+import { getCollection } from "astro:content";
 import ProjectCard from "./ProjectCard.astro";
 
-const projects = [
-  {
-    number: "01",
-    title: "DonWorry",
-    category: "FINANCIAL PAYMENT SYSTEM",
-
-    description:
-      "금융 결제 및 이상거래 대응 시스템",
-
-    contribution:
-      "결제 시스템과 이상거래 탐지를 연계하고, AI 기반 조사 보고서 및 FDS 머신러닝 모델 검증과 Shadow Mode 설계를 담당했습니다.",
-
-    technologies: [
-      "Java",
-      "Spring Boot",
-      "FastAPI",
-      "LangGraph",
-      "MariaDB"
-    ],
-
-    href: "/projects/donworry",
-
-    github:
-      "https://github.com/team-sweethan/DonWorry",
-
-    color: "#122f3c",
-    accent: "#6ad9c0"
-  },
-
-  {
-    number: "02",
-    title: "Proofy",
-    category: "FINANCIAL AI AGENT",
-
-    description:
-      "근거 기반 금융 소명 AI Agent",
-
-    contribution:
-      "지급정지 계좌의 소명 준비를 지원하는 AI Agent로, 조사 계획, Tool Calling, 증빙 대조, 근거 검증 및 재분석 구조를 설계했습니다.",
-
-    technologies: [
-      "Python",
-      "FastAPI",
-      "LangGraph",
-      "React"
-    ],
-
-    href: "/projects/proofy",
-
-    github:
-      "https://github.com/proofy-ai/proofy-server",
-
-    color: "#27243d",
-    accent: "#b7a5fa"
-  },
-
-  {
-    number: "03",
-    title: "CakeShop",
-    category: "COMMERCE BACKEND",
-
-    description:
-      "데이터 정합성과 커머스 백엔드",
-
-    contribution:
-      "커뮤니티와 후기 도메인을 담당하며 데이터 정합성, 동시성 제어, 도메인 책임 분리 및 SQL 성능 분석을 경험했습니다.",
-
-    technologies: [
-      "Java",
-      "Spring Boot",
-      "MyBatis",
-      "MariaDB"
-    ],
-
-    href: "/projects/cakeshop",
-
-    github:
-      "https://github.com/team-sweethan/cakeshop_refactoring",
-
-    color: "#302621",
-    accent: "#e8b996"
-  }
-];
+const projects = (
+  await getCollection(
+    "projects",
+    ({ data }) => data.featured
+  )
+).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <section class="border-t border-border
@@ -111,9 +35,38 @@ const projects = [
 
   <div class="space-y-8">
 
-    {projects.map((project) => (
-      <ProjectCard {...project} />
+    {projects.map(({ id, data }) => (
+
+      <ProjectCard
+        number={String(data.order).padStart(2, "0")}
+        title={data.title}
+        category={data.category}
+        description={data.description}
+        contribution={data.contribution}
+        technologies={data.technologies}
+        href={`/projects/${id}/`}
+        github={data.github}
+        color={data.color}
+        accent={data.accent}
+      />
+
     ))}
+
+  </div>
+
+  <div class="mt-12 text-center" data-reveal>
+
+    <a
+      href="/projects/"
+      class="project-link inline-flex items-center
+             gap-3 rounded-full border
+             border-border px-7 py-3
+             font-medium hover:border-accent
+             hover:text-accent"
+    >
+      View All Projects
+      <span class="project-arrow">↗</span>
+    </a>
 
   </div>
 

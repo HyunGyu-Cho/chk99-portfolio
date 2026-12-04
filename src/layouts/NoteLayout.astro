@@ -1,0 +1,299 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+import type {
+  CollectionEntry
+} from "astro:content";
+
+interface Props {
+  note: CollectionEntry<"notes">;
+
+  headings?: {
+    depth: number;
+    slug: string;
+    text: string;
+  }[];
+}
+
+const {
+  note,
+  headings = []
+} = Astro.props;
+
+const { data } = note;
+
+const formatDate = (date: Date) =>
+  date.toISOString().slice(0, 10);
+
+const toc = headings.filter(
+  (heading) =>
+    heading.depth === 2 ||
+    heading.depth === 3
+);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  fullWidth={true}
+>
+
+  <section class="mx-auto max-w-5xl
+                  px-6 pt-16 md:pt-24">
+
+    <a
+      href="/notes/"
+      class="text-sm text-muted
+             hover:text-accent"
+    >
+      ← All Notes
+    </a>
+
+    <p class="mt-12 text-sm font-semibold
+              tracking-widest text-accent">
+      {data.category.toUpperCase()}
+    </p>
+
+    <h1 class="mt-6 text-4xl font-bold
+               leading-tight tracking-tight
+               md:text-6xl">
+      {data.title}
+    </h1>
+
+    <p class="mt-6 max-w-3xl text-xl
+              leading-relaxed text-muted">
+      {data.description}
+    </p>
+
+    <div class="mt-8 flex flex-wrap
+                items-center gap-4
+                text-sm text-muted">
+
+      <time
+        datetime={data.publishedAt.toISOString()}
+      >
+        {formatDate(data.publishedAt)}
+      </time>
+
+      {data.updatedAt && (
+        <span>
+          Updated {formatDate(data.updatedAt)}
+        </span>
+      )}
+
+    </div>
+
+    <div class="mt-6 flex flex-wrap gap-2">
+
+      {data.tags.map((tag) => (
+        <span
+          class="rounded-full border
+                 border-border px-3 py-1
+                 text-xs text-muted"
+        >
+          #{tag}
+        </span>
+      ))}
+
+    </div>
+
+  </section>
+
+  <div class="mx-auto mt-12 grid max-w-6xl
+              min-w-0 gap-12 border-t
+              border-border px-6 py-12
+              lg:grid-cols-[minmax(0,1fr)_220px]">
+
+    <!-- Article -->
+
+    <article class="note-content min-w-0">
+
+      <slot />
+
+    </article>
+
+    <!-- Table of Contents -->
+
+    {toc.length > 0 && (
+
+      <aside class="hidden lg:block">
+
+        <nav
+          aria-label="문서 목차"
+          class="sticky top-28
+                 max-h-[75vh] overflow-y-auto"
+        >
+
+          <p class="mb-5 text-xs font-semibold
+                    tracking-widest text-muted">
+            ON THIS PAGE
+          </p>
+
+          <ul class="space-y-3">
+
+            {toc.map((heading) => (
+              <li
+                class:list={[
+                  "text-sm",
+                  heading.depth === 3
+                    ? "pl-4"
+                    : ""
+                ]}
+              >
+                <a
+                  href={`#${heading.slug}`}
+                  class="text-muted
+                         hover:text-accent"
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+
+          </ul>
+
+        </nav>
+
+      </aside>
+
+    )}
+
+  </div>
+
+  <div class="mx-auto max-w-5xl
+              border-t border-border
+              px-6 py-12">
+
+    <a
+      href="/notes/"
+      class="font-medium text-accent
+             hover:underline"
+    >
+      ← Back to Notes
+    </a>
+
+  </div>
+
+</BaseLayout>
+
+<style>
+  .note-content :global(h2) {
+    margin-top: 3rem;
+    margin-bottom: 1.25rem;
+
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+  }
+
+  .note-content :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .note-content :global(h3) {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .note-content :global(p) {
+    margin-bottom: 1.25rem;
+    line-height: 1.9;
+
+    color: var(--muted);
+  }
+
+  .note-content :global(ul),
+  .note-content :global(ol) {
+    margin: 1.25rem 0;
+    padding-left: 1.5rem;
+
+    color: var(--muted);
+  }
+
+  .note-content :global(ul) {
+    list-style-type: disc;
+  }
+
+  .note-content :global(ol) {
+    list-style-type: decimal;
+  }
+
+  .note-content :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .note-content :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .note-content :global(strong) {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .note-content :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1.5rem;
+
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+  }
+
+  .note-content :global(code) {
+    font-family: ui-monospace, monospace;
+    font-size: 0.875em;
+  }
+
+  .note-content :global(:not(pre) > code) {
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--surface);
+    overflow-wrap: anywhere;
+  }
+
+  .note-content :global(pre) {
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+
+    overflow-x: auto;
+    border-radius: 0.75rem;
+  }
+
+  .note-content :global(img) {
+    max-width: 100%;
+    height: auto;
+    margin: 2rem auto;
+
+    border-radius: 0.75rem;
+  }
+
+  .note-content :global(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    margin: 2rem 0;
+    border-collapse: collapse;
+  }
+
+  .note-content :global(th),
+  .note-content :global(td) {
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .note-content :global(th) {
+    background: var(--surface);
+  }
+
+  .note-content :global(hr) {
+    margin: 3rem 0;
+    border-color: var(--border);
+  }
+</style>
