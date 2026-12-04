@@ -8,21 +8,21 @@ import { otherProjects } from "../data/otherProjects";
     id="other-projects-title"
     eyebrow="Other Projects"
     title="기타 프로젝트"
-    description="대표 프로젝트 외에 개인적으로 진행한 프로젝트입니다."
+    description="대표 프로젝트 외에 진행한 개인 프로젝트, 교육·스터디와 학교 과제입니다."
   />
 
   <ul class="border-t border-border" data-reveal-group>
     {otherProjects.map((item) => (
       <li
-        class="grid gap-2 border-b border-border px-3 py-6 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-baseline md:gap-8"
+        class="grid gap-2 border-b border-border px-3 py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline md:gap-8"
         data-reveal
       >
-        <span class="meta !text-xs">{item.period}</span>
         <span>
           <span class="block text-xl font-semibold tracking-[-0.02em]">{item.title}</span>
           <span class="mt-1 block text-[15px] leading-relaxed text-foreground-2">{item.description}</span>
           <span class="meta mt-2 block !text-xs">{item.stack.join(" · ")}</span>
         </span>
+        {item.links.length > 0 && (
         <span class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold md:justify-end">
           {item.links.map((link) => (
             <a
@@ -38,6 +38,7 @@ import { otherProjects } from "../data/otherProjects";
             </a>
           ))}
         </span>
+        )}
       </li>
     ))}
   </ul>
