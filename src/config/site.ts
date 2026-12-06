@@ -5,7 +5,7 @@ export const site = {
   role: "Backend Engineer",
   url: "https://chk99.cloud",
   description:
-    "데이터 정합성과 시스템의 신뢰성을 중심으로 금융 IT, 보안, AI Engineering을 탐구하는 개발자 포트폴리오"
+    "LLM과 코드의 책임을 나누고 Guardrail과 평가로 검증하며, 시스템에 AI를 믿을 수 있게 연결하는 백엔드 개발자 포트폴리오"
 } as const;
 
 export const links = {

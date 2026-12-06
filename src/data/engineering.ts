@@ -1,6 +1,5 @@
 // Engineering 섹션: 기술 나열 대신 실제 문제 해결 사례를 근거 기록과 관련 프로젝트에 연결합니다.
-// 사례 목록은 노션 'Developer Portfolio' 03. 핵심 기술 사례와 같은 순서·구성입니다.
-// (03 FDS ML은 노션에서 상세 페이지 03-1·03-2 두 개로 나뉘어 있습니다.)
+// 순서: AI Agent 사례를 앞에 두고 FDS·보안·데이터 순. (노션 'Developer Portfolio' 03은 아직 이전 순서·6개 구성)
 // evidence: 제목이 여는 근거 기록(ADR·PR·실험 보고서). 직접 작성한 것만 넣습니다.
 // projects: 관련 프로젝트. section은 상세 페이지의 해당 사례 제목 id(없으면 페이지 맨 위).
 export type ProjectId = "donworry" | "proofy" | "cakeshop";
@@ -21,26 +20,48 @@ export interface EngineeringCase {
 
 export const engineeringCases: EngineeringCase[] = [
   {
-    area: "DATA",
-    title: "데이터 정합성과 동시성 제어",
+    area: "AI AGENT",
+    title: "AI가 판정하지 않는 조사 보고서",
     description:
-      "동시성 테스트로 조회수 처리의 교착 상태를 발견하고, 잠금 순서와 조건부 UPDATE로 조회수·좋아요·평점 집계의 정합성을 지켰습니다.",
+      "AI 판정 권고를 정답 50건과 대조해 사기 23건 중 \"승인 취소 검토\"가 0건임을 확인하고, 판정은 보안 직원이 하도록 돌렸습니다(Human-in-the-Loop). 결과가 늘 같던 기본 조회 5개는 코드로 옮겨, 보고서 생성 13.4초 중 9.2초를 차지하던 AI의 조회 순서 선택을 없앴습니다.",
     evidence: {
-      label: "CakeShop PR #93",
-      href: "https://github.com/team-sweethan/cakeshop/pull/93"
+      label: "DonWorry PR #650",
+      href: "https://github.com/team-sweethan/DonWorry/pull/650"
     },
-    projects: [{ id: "cakeshop", section: "2-2-조회수-중복-방지와-교착-상태" }]
+    moreEvidence: [
+      { label: "ADR-0009", href: "https://github.com/team-sweethan/DonWorry/blob/dev/docs/decisions/0009-ai-investigation-call-structure.md" },
+      { label: "PR #580", href: "https://github.com/team-sweethan/DonWorry/pull/580" },
+      { label: "PR #632", href: "https://github.com/team-sweethan/DonWorry/pull/632" }
+    ],
+    projects: [{ id: "donworry", section: "2-2-ai는-판정하지-않는-조사-보고서" }]
   },
   {
-    area: "DATABASE",
-    title: "검색 방식 선택과 쿼리 비용 측정",
+    area: "AI AGENT",
+    title: "근거 기반 Agentic Workflow와 Guardrail",
     description:
-      "운영 규모를 모르는 상태에서 검색 방식을 되돌리기 비용으로 고르고, 10만 건 측정으로 병목이 목록이 아닌 COUNT임을 확인했습니다.",
+      "금액·날짜처럼 틀리면 안 되는 값은 코드가 검증하고, AI에게는 조사 계획과 Tool Calling만 맡겼습니다. 도구가 실제로 돌려준 자료만 근거로 인정(Grounding)하고 초안을 코드로 후검증해(Output Guardrail), 50회 반복 평가에서 판정 표현과 지어낸 인용이 0번임을 확인했습니다.",
     evidence: {
-      label: "CakeShop ADR-004",
-      href: "https://github.com/team-sweethan/cakeshop/blob/dev/docs/community/decisions/ADR-004-post-search.md"
+      label: "Proofy Agent 설계 문서",
+      href: "https://github.com/proofy-ai/proofy-server/blob/dev/docs/agent-design-v2.md"
     },
-    projects: [{ id: "cakeshop", section: "2-6-검색-방식-선택과-쿼리-비용-측정" }]
+    projects: [{ id: "proofy", section: "2-1-agent-workflow--코드와-ai의-역할-나누기" }]
+  },
+  {
+    area: "AI · 검증",
+    title: "AI 개발 과정의 신뢰성 확보",
+    description:
+      "AI 코드 리뷰의 주장을 실제 실행 결과로 확인하고, 틀린 근거를 정정했습니다.",
+    evidence: {
+      label: "CakeShop PR #358",
+      href: "https://github.com/team-sweethan/cakeshop/pull/358"
+    },
+    moreEvidence: [
+      { label: "DonWorry PR #832", href: "https://github.com/team-sweethan/DonWorry/pull/832" }
+    ],
+    projects: [
+      { id: "cakeshop", section: "2-1-프로젝트-기반과-ai-협업-하네스" },
+      { id: "donworry", section: "2-4-fds-모델-검증과-ml-shadow-mode" }
+    ]
   },
   {
     area: "FDS · ML",
@@ -65,31 +86,25 @@ export const engineeringCases: EngineeringCase[] = [
     projects: [{ id: "donworry", section: "2-3-내부자-접근-보안" }]
   },
   {
-    area: "AI AGENT",
-    title: "근거 기반 AI Agent 설계",
+    area: "DATA",
+    title: "데이터 정합성과 동시성 제어",
     description:
-      "사용자 주장과 확인 가능한 자료를 대조해 부족하거나 상충하는 근거를 식별합니다.",
+      "동시성 테스트로 조회수 처리의 교착 상태를 발견하고, 잠금 순서와 조건부 UPDATE로 조회수·좋아요·평점 집계의 정합성을 지켰습니다.",
     evidence: {
-      label: "Proofy Agent 설계 문서",
-      href: "https://github.com/proofy-ai/proofy-server/blob/dev/docs/agent-design-v2.md"
+      label: "CakeShop PR #93",
+      href: "https://github.com/team-sweethan/cakeshop/pull/93"
     },
-    projects: [{ id: "proofy", section: "2-1-agent-workflow--코드와-ai의-역할-나누기" }]
+    projects: [{ id: "cakeshop", section: "2-2-조회수-중복-방지와-교착-상태" }]
   },
   {
-    area: "AI · 검증",
-    title: "AI 개발 과정의 신뢰성 확보",
+    area: "DATABASE",
+    title: "검색 방식 선택과 쿼리 비용 측정",
     description:
-      "AI 코드 리뷰의 주장을 실제 실행 결과로 확인하고, 틀린 근거를 정정했습니다.",
+      "운영 규모를 모르는 상태에서 검색 방식을 되돌리기 비용으로 고르고, 10만 건 측정으로 병목이 목록이 아닌 COUNT임을 확인했습니다.",
     evidence: {
-      label: "CakeShop PR #358",
-      href: "https://github.com/team-sweethan/cakeshop/pull/358"
+      label: "CakeShop ADR-004",
+      href: "https://github.com/team-sweethan/cakeshop/blob/dev/docs/community/decisions/ADR-004-post-search.md"
     },
-    moreEvidence: [
-      { label: "DonWorry PR #832", href: "https://github.com/team-sweethan/DonWorry/pull/832" }
-    ],
-    projects: [
-      { id: "cakeshop", section: "2-1-프로젝트-기반과-ai-협업-하네스" },
-      { id: "donworry", section: "2-4-fds-모델-검증과-ml-shadow-mode" }
-    ]
+    projects: [{ id: "cakeshop", section: "2-6-검색-방식-선택과-쿼리-비용-측정" }]
   }
 ];

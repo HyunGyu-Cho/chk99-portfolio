@@ -5,7 +5,7 @@ export const currentProject = {
   title: "DonWorry 2.0",
   summary: "금융 거래 생명주기를 중심으로 확장하는 PG 플랫폼",
   description:
-    "기존 DonWorry의 결제 및 이상거래 대응 시스템을 기반으로 환불, 정산, 가맹점 관리, 모의 금융기관 및 보안 운영까지 확장하는 개인 프로젝트입니다. 기술적 선택부터 실제 구현까지 직접 검증합니다.",
+    "기존 DonWorry의 결제·이상거래 대응 시스템과 AI 조사 Agent를 기반으로 환불, 정산, 가맹점 관리, 모의 금융기관 및 보안 운영까지 확장하는 개인 프로젝트입니다. 기술적 선택부터 실제 구현까지 직접 검증합니다.",
   period: "2026 — Present",
   repository: "https://github.com/HyunGyu-Cho/DonWorry_V2",
   technologies: ["Java", "Spring Boot", "MySQL", "Docker", "Modular Monolith"]
@@ -33,7 +33,7 @@ export const roadmap: {
   },
   {
     title: "보안 및 AI Agent 고도화",
-    description: "권한 통제, 이상행동 조사 및 운영 자동화",
+    description: "v1 AI 조사 Agent를 이상행동 조사·운영 자동화로 확장",
     status: "planned"
   }
 ];
