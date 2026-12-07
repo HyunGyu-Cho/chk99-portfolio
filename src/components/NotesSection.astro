@@ -4,11 +4,15 @@ import SectionHeading from "./SectionHeading.astro";
 import { links } from "../config/site";
 import { formatDate } from "../utils/date";
 
-const notes = (
-  await getCollection("notes", ({ data }) => !data.draft)
-)
-  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-  .slice(0, 3);
+// 고정(featured) 노트를 순서대로 먼저 두고, 남은 자리는 최신 노트로 채웁니다.
+const published = await getCollection("notes", ({ data }) => !data.draft);
+const pinned = published
+  .filter(({ data }) => data.featured !== undefined)
+  .sort((a, b) => a.data.featured! - b.data.featured!);
+const latest = published
+  .filter(({ data }) => data.featured === undefined)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const notes = [...pinned, ...latest].slice(0, 3);
 ---
 
 <section id="notes" class="border-t border-border" aria-labelledby="notes-title">

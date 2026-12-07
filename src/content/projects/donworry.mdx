@@ -1,8 +1,8 @@
 ---
 order: 1
 title: "DonWorry"
-category: "FINANCIAL PAYMENT SYSTEM"
-description: "금융 결제 및 이상거래 대응 시스템"
+category: "PAYMENT · AI AGENT"
+description: "AI 조사 Agent를 갖춘 결제·이상거래 대응 시스템"
 contribution: "AI 기반 이상거래 조사, 보안 직원의 고객정보 접근 보안, FDS 머신러닝 모델 검증과 Shadow Mode를 담당했습니다."
 technologies:
   - Java
@@ -25,15 +25,15 @@ flow:
   - "AI 조사 보고서"
   - "담당자 판단"
 highlights:
-  - "프로젝트 기반과 AI 협업 하네스 구축"
   - "AI는 판정하지 않고 조사만 하는 보고서 설계 (Human-in-the-Loop)"
   - "보안 직원의 고객정보 접근 통제와 내부자 탐지"
   - "합성 데이터 기반 FDS 모델 검증과 ML Shadow Mode"
+  - "모듈 경계까지 테스트로 강제하는 AI 협업 하네스 구축"
 metrics:
   - value: "165개"
     label: "직접 작성해 머지된 PR"
-  - value: "13.4초 중 9.2초"
-    label: "AI가 조회 순서를 고르던 시간 → 기본 조회를 코드로 이전"
+  - value: "사기 23건 중 0건"
+    label: "AI 판정 권고가 \"승인 취소 검토\"였던 수 (시나리오 50건 대조) → 판정은 사람에게"
   - value: "약 3.6배"
     label: "오탐 5건 기준, 규칙 대비 사기 탐지 (합성 데이터)"
 ---
@@ -68,21 +68,18 @@ Spring Boot · Spring Modulith 백엔드(모듈 5개), React 화면, FastAPI AI 
 ### 2-1. 프로젝트 기반과 AI 협업 하네스
 
 <Kicker>문제</Kicker>
-6명이 모두 AI 코딩 도구를 쓰는 환경이었습니다.
-사람마다 AI에게 다른 규칙으로 일을 시키면 코드 스타일과 구조가 금방 흩어집니다.
+DonWorry는 모듈 5개와 서비스 3개(백엔드·React 화면·AI 서버)를 한 저장소에서 6명이 AI 코딩 도구로 함께 만드는 구조였습니다.
+모듈 사이 의존 규칙이 문서에만 있으면, 사람도 AI도 다른 모듈의 내부 코드를 쉽게 가져다 쓰게 됩니다.
 
 <Kicker>해결</Kicker>
-저장소의 초기 구조를 세팅하고, 규칙을 문서와 검사로 함께 강제했습니다.
+[CakeShop](/projects/cakeshop/#2-1-프로젝트-기반과-ai-협업-하네스)에서처럼 규칙을 문서와 검사로 함께 강제하되,
+이번에는 **모듈 경계와 서비스별 CI**까지 검사 대상으로 넓혔습니다.
 
 - Spring Boot + Spring Modulith 기반 **모듈 5개 골격**과 React·FastAPI 초안 구조
 - 모듈 경계를 검사하는 `ModularityTests`, 모듈 안 계층 규칙을 검사하는 `ArchitectureTests`
 - 모듈 간 허용 의존 방향 강제, DB 마이그레이션(Flyway) 규칙과 CI 검사
 - 서비스별 CI(backend·frontend·ai-server), 바뀌지 않은 서비스의 검사 생략, 문서 링크 검사
 - `AGENTS.md`·`CLAUDE.md`의 작업 순서와 규칙, 코딩 컨벤션과 PR 템플릿
-
-목표는 세 가지였습니다.
-6명이 같은 규칙으로 작업하고, 여러 사람이 만들어도 한 사람이 만든 것 같은 일관성을 유지하며,
-AI를 정해 둔 틀(하네스) 안에서 통제하며 쓰는 것입니다.
 
 ### 2-2. AI는 판정하지 않는 조사 보고서
 

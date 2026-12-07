@@ -61,7 +61,9 @@ const notes = defineCollection({
     tags: z.array(z.string()).default([]),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
-    draft: z.boolean().default(true)
+    draft: z.boolean().default(true),
+    // 홈 Notes에 고정할 순서(작을수록 앞). 없으면 고정하지 않습니다.
+    featured: z.number().int().positive().optional()
   })
 });
 

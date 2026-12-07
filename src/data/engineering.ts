@@ -1,5 +1,5 @@
 // Engineering 섹션: 기술 나열 대신 실제 문제 해결 사례를 근거 기록과 관련 프로젝트에 연결합니다.
-// 순서: AI Agent 사례를 앞에 두고 FDS·보안·데이터 순. (노션 'Developer Portfolio' 03은 아직 이전 순서·6개 구성)
+// 순서: AI Agent 사례 → AX(개발 프로세스) → FDS·보안·데이터 순. 노션 'Developer Portfolio' 03도 같은 순서로 맞춥니다.
 // evidence: 제목이 여는 근거 기록(ADR·PR·실험 보고서). 직접 작성한 것만 넣습니다.
 // projects: 관련 프로젝트. section은 상세 페이지의 해당 사례 제목 id(없으면 페이지 맨 위).
 export type ProjectId = "donworry" | "proofy" | "cakeshop";
@@ -47,20 +47,22 @@ export const engineeringCases: EngineeringCase[] = [
     projects: [{ id: "proofy", section: "2-1-agent-workflow--코드와-ai의-역할-나누기" }]
   },
   {
-    area: "AI · 검증",
-    title: "AI 개발 과정의 신뢰성 확보",
+    area: "AX · 개발 프로세스",
+    title: "6명이 AI를 같은 규칙으로 쓰게 한 하네스",
     description:
-      "AI 코드 리뷰의 주장을 실제 실행 결과로 확인하고, 틀린 근거를 정정했습니다.",
+      "AI 작업 규칙(AGENTS.md·CLAUDE.md)을 문서에만 두지 않고 모듈 의존 방향·DB 마이그레이션 규칙을 테스트와 CI로 강제했고, 규칙 표와 실제 테스트가 어긋나지 않게 양방향으로 대조했습니다. AI 리뷰의 주장도 실측으로 확인해, 틀린 근거를 결정 기록에서 정정했습니다.",
     evidence: {
-      label: "CakeShop PR #358",
-      href: "https://github.com/team-sweethan/cakeshop/pull/358"
+      label: "DonWorry PR #61",
+      href: "https://github.com/team-sweethan/DonWorry/pull/61"
     },
     moreEvidence: [
-      { label: "DonWorry PR #832", href: "https://github.com/team-sweethan/DonWorry/pull/832" }
+      { label: "DonWorry PR #4", href: "https://github.com/team-sweethan/DonWorry/pull/4" },
+      { label: "CakeShop PR #155", href: "https://github.com/team-sweethan/cakeshop/pull/155" },
+      { label: "CakeShop PR #358", href: "https://github.com/team-sweethan/cakeshop/pull/358" }
     ],
     projects: [
-      { id: "cakeshop", section: "2-1-프로젝트-기반과-ai-협업-하네스" },
-      { id: "donworry", section: "2-4-fds-모델-검증과-ml-shadow-mode" }
+      { id: "donworry", section: "2-1-프로젝트-기반과-ai-협업-하네스" },
+      { id: "cakeshop", section: "2-1-프로젝트-기반과-ai-협업-하네스" }
     ]
   },
   {
