@@ -26,6 +26,7 @@ export default defineConfig({
 
   integrations: [
     mdx(),
-    sitemap()
+    // PDF 인쇄용 페이지(/print/)는 사이트맵에서 뺍니다.
+    sitemap({ filter: (page) => !page.includes("/print/") })
   ]
 });

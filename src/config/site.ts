@@ -10,6 +10,8 @@ export const site = {
 
 export const links = {
   github: "https://github.com/HyunGyu-Cho",
+  // 공개 연락용 이메일 (현재 PDF /print/ 에만 표시)
+  email: "harry9907@naver.com",
   blog: "https://techtaurant.com/users/019ef4f3-712d-766d-aa59-046269810fb3"
 } as const;
 

@@ -1,0 +1,592 @@
+---
+// PDF 포트폴리오용 인쇄 페이지(A4). 사이트와 같은 데이터에서 그려, 사이트를 고치면 PDF도 다시 뽑기만 하면 됩니다.
+// 생성: npm run pdf  (scripts/pdf.mjs)
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/global.css";
+
+import { getCollection } from "astro:content";
+import { links, site } from "../config/site";
+import { profile, principles } from "../data/profile";
+import { engineeringCases } from "../data/engineering";
+import { currentProject, roadmap } from "../data/journey";
+import { otherProjects } from "../data/otherProjects";
+import { activities } from "../data/activities";
+import { certifications } from "../data/certifications";
+import { formatDate } from "../utils/date";
+
+// PDF 안의 링크는 localhost가 아니라 실제 사이트로 향해야 하므로 절대 주소로 바꿉니다.
+const abs = (href: string) => new URL(href, site.url).href;
+const display = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+const projects = (await getCollection("projects", ({ data }) => data.featured))
+  .sort((a, b) => a.data.order - b.data.order);
+const projectTitle = Object.fromEntries(projects.map(({ id, data }) => [id, data.title]));
+
+// 홈 Notes와 같은 규칙: 고정 노트 우선, 남은 자리는 최신 노트
+const published = await getCollection("notes", ({ data }) => !data.draft);
+const notes = [
+  ...published.filter(({ data }) => data.featured !== undefined)
+    .sort((a, b) => a.data.featured! - b.data.featured!),
+  ...published.filter(({ data }) => data.featured === undefined)
+    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+].slice(0, 3);
+
+const currentStep = roadmap.find((step) => step.status === "in-progress");
+---
+
+<!doctype html>
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{site.author} 포트폴리오 · {site.role}</title>
+  </head>
+
+  <body>
+    <main class="doc">
+      <!-- 1. 소개 -->
+      <header class="intro">
+        <p class="eyebrow">{profile.positioning}</p>
+        <p class="name">{site.author}<span> · {site.role}</span></p>
+        <h1>{profile.headline.join(" ")}</h1>
+        <p class="lead">{profile.intro}</p>
+
+        <ul class="contact">
+          <li><span>Email</span><a href={`mailto:${links.email}`}>{links.email}</a></li>
+          <li><span>Portfolio</span><a href={site.url}>{display(site.url)}</a></li>
+          <li><span>GitHub</span><a href={links.github}>{display(links.github)}</a></li>
+          <li><span>Blog</span><a href={links.blog}>Techtaurant</a></li>
+        </ul>
+      </header>
+
+      <section class="principles" aria-label="How I work">
+        {principles.map((item, index) => (
+          <div>
+            <p class="num">{String(index + 1).padStart(2, "0")}</p>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </div>
+        ))}
+      </section>
+
+      <!-- 2. 기술 사례 -->
+      <section class="block">
+        <h2><span class="eyebrow">Engineering</span>핵심 기술 사례</h2>
+        <ol class="cases">
+          {engineeringCases.map((item) => (
+            <li class="keep">
+              <p class="area">{item.area}</p>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                <p class="refs">
+                  <span>근거</span>
+                  {[item.evidence, ...(item.moreEvidence ?? [])].map((link) => (
+                    <a href={link.href}>{link.label}</a>
+                  ))}
+                  <span>상세</span>
+                  {item.projects.map((p) => (
+                    <a href={abs(`/projects/${p.id}/${p.section ? `#${p.section}` : ""}`)}>{projectTitle[p.id]}</a>
+                  ))}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- 3. 프로젝트 -->
+      <section class="block page-break">
+        <h2><span class="eyebrow">Projects</span>대표 프로젝트</h2>
+        {projects.map(({ id, data }) => (
+          <article class="project keep">
+            <div class="project-head">
+              <div>
+                <p class="eyebrow">{data.category}</p>
+                <h3>{data.title} <span>— {data.description}</span></h3>
+              </div>
+              <p class="project-links">
+                <a href={abs(`/projects/${id}/`)}>상세 페이지</a>
+                <a href={data.github}>GitHub</a>
+                {data.demo && <a href={data.demo}>시연 영상</a>}
+                {data.live && <a href={data.live}>서비스</a>}
+              </p>
+            </div>
+
+            <dl class="facts">
+              <div><dt>유형</dt><dd>{data.projectType}</dd></div>
+              <div><dt>역할</dt><dd>{data.role}</dd></div>
+              <div><dt>기술</dt><dd>{data.technologies.join(" · ")}</dd></div>
+            </dl>
+
+            <p class="contribution">{data.contribution}</p>
+
+            <div class="project-body">
+              <ul class="highlights">
+                {data.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+              <ul class="metrics">
+                {data.metrics.map((m) => (
+                  <li><strong>{m.value}</strong><span>{m.label}</span></li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+
+        <div class="building keep">
+          <p class="eyebrow">Now Building · {currentProject.period}</p>
+          <p>
+            <strong>{currentProject.title}</strong> — {currentProject.description}
+            {currentStep && <> 현재 단계: {currentStep.title}.</>}
+            {" "}<a href={currentProject.repository}>GitHub</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. 기타 프로젝트 -->
+      <section class="block page-break">
+        <h2><span class="eyebrow">Other Projects</span>기타 프로젝트</h2>
+        <ul class="others">
+          {otherProjects.map((item) => (
+            <li class="keep">
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              <p class="meta">
+                {item.stack.join(" · ")}
+                {item.links.map((link) => <a href={abs(link.href)}>{link.label}</a>)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 5. 노트 · 활동 · 자격 -->
+      <section class="block keep">
+        <h2><span class="eyebrow">Notes</span>기술 노트</h2>
+        <ul class="list">
+          {notes.map(({ id, data }) => (
+            <li>
+              <p class="meta">{formatDate(data.publishedAt)} · {data.category.toUpperCase()}</p>
+              <div>
+                <a class="title" href={abs(`/notes/${id}/`)}>{data.title}</a>
+                <p>{data.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="block two-col keep">
+        <div>
+          <h2><span class="eyebrow">Activities</span>교육 및 활동</h2>
+          <ul class="list single">
+            {activities.map((item) => (
+              <li>
+                <p class="meta">{item.period}</p>
+                <div>
+                  <p class="title">{item.title}</p>
+                  <p>{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2><span class="eyebrow">Certifications</span>자격</h2>
+          <ul class="list single dates">
+            {certifications.map((item) => (
+              <li>
+                <p class="meta">{item.date}</p>
+                <div><p class="title">{item.name}</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <footer class="foot">
+        모든 사례의 근거(PR·ADR·실험 기록)와 상세 설명은 <a href={site.url}>{display(site.url)}</a> 에서 볼 수 있습니다.
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 12mm 15mm 12mm;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
+  body {
+    font-size: 9pt;
+    line-height: 1.55;
+    color: var(--foreground);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 화면에서 볼 때도 A4 폭으로 미리보기 */
+  .doc {
+    /* 한글이 섞인 mono 라벨이 시스템 굴림으로 떨어지지 않게 Pretendard를 대체 글꼴로 둡니다. */
+    --font-mono: "JetBrains Mono Variable", "Pretendard Variable", ui-monospace, monospace;
+    max-width: 180mm;
+    margin: 0 auto;
+  }
+  @media screen {
+    .doc {
+      padding: 14mm 0;
+    }
+  }
+
+  .doc a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .doc h1,
+  .doc h2,
+  .doc h3 {
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 7.2pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 7.4pt;
+    color: var(--muted);
+  }
+
+  .keep {
+    break-inside: avoid;
+  }
+
+  .page-break {
+    break-before: page;
+  }
+
+  /* 소개 */
+  .intro {
+    padding-bottom: 4mm;
+    border-bottom: 1.5px solid var(--foreground);
+  }
+  .intro .name {
+    margin-top: 2.5mm;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+  .intro .name span {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .intro h1 {
+    margin-top: 0.5mm;
+    font-size: 19pt;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .intro .lead {
+    margin-top: 1mm;
+    font-size: 10pt;
+    color: var(--foreground-2);
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 6mm;
+    margin-top: 3mm;
+    font-size: 8.4pt;
+  }
+  .contact span {
+    margin-right: 1.8mm;
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* How I work */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6mm;
+    padding: 3.5mm 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .principles .num {
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    color: var(--accent);
+  }
+  .principles h3 {
+    margin-top: 0.5mm;
+    font-size: 9.4pt;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .principles p:last-child {
+    margin-top: 0.6mm;
+    font-size: 8.1pt;
+    line-height: 1.5;
+    color: var(--foreground-2);
+  }
+
+  /* 섹션 공통 */
+  .block {
+    margin-top: 5mm;
+  }
+  .block h2 {
+    margin-bottom: 2mm;
+    font-size: 12.5pt;
+    break-after: avoid;
+    font-weight: 800;
+  }
+  .block h2 .eyebrow {
+    margin-bottom: 0.5mm;
+  }
+
+  /* 기술 사례 */
+  .cases > li {
+    display: grid;
+    grid-template-columns: 24mm minmax(0, 1fr);
+    gap: 4mm;
+    padding: 1.8mm 0;
+    border-top: 1px solid var(--border);
+  }
+  .cases .area {
+    padding-top: 0.6mm;
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .cases h3 {
+    font-size: 9.8pt;
+    font-weight: 700;
+  }
+  .cases p {
+    color: var(--foreground-2);
+  }
+  .refs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 2.6mm;
+    margin-top: 0.4mm;
+    font-size: 7.8pt;
+  }
+  .refs span {
+    font-family: var(--font-mono);
+    font-size: 6.8pt;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .refs span + a {
+    margin-left: -1mm;
+  }
+  .refs a + span {
+    margin-left: 2mm;
+  }
+
+  /* 대표 프로젝트 */
+  .project {
+    padding: 4mm 0;
+    border-top: 1.5px solid var(--foreground);
+  }
+  .project + .project {
+    margin-top: 2mm;
+  }
+  .project-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6mm;
+  }
+  .project h3 {
+    margin-top: 0.5mm;
+    font-size: 14pt;
+    font-weight: 800;
+  }
+  .project h3 span {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: var(--foreground-2);
+  }
+  .project-links {
+    display: flex;
+    flex-shrink: 0;
+    gap: 3.5mm;
+    font-size: 8.4pt;
+    font-weight: 600;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 1mm 6mm;
+    margin-top: 2.5mm;
+    font-size: 8.4pt;
+  }
+  .facts div {
+    display: flex;
+    gap: 2mm;
+  }
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+  .contribution {
+    margin-top: 2mm;
+    color: var(--foreground-2);
+  }
+  .project-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6mm;
+    margin-top: 2.5mm;
+  }
+  .highlights li {
+    position: relative;
+    padding-left: 3.5mm;
+  }
+  .highlights li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 1.6mm;
+    height: 1px;
+    background: var(--accent);
+  }
+  .highlights li + li {
+    margin-top: 0.8mm;
+  }
+  .metrics {
+    display: grid;
+    gap: 1.6mm;
+  }
+  .metrics li {
+    padding-left: 3mm;
+    border-left: 2px solid var(--accent);
+  }
+  .metrics strong {
+    display: block;
+    font-size: 10.5pt;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .metrics span {
+    display: block;
+    font-size: 7.8pt;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .building {
+    margin-top: 3mm;
+    padding: 3mm 4mm;
+    background: var(--surface-2);
+    border-radius: 2mm;
+    font-size: 8.8pt;
+    color: var(--foreground-2);
+  }
+  .building strong {
+    color: var(--foreground);
+  }
+  .building .eyebrow {
+    margin-bottom: 0.6mm;
+  }
+
+  /* 기타 프로젝트 */
+  .others {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 7mm;
+  }
+  .others li {
+    padding: 1.8mm 0;
+    border-top: 1px solid var(--border);
+  }
+  .others h3 {
+    font-size: 9.2pt;
+    font-weight: 700;
+  }
+  .others p {
+    font-size: 8pt;
+    line-height: 1.5;
+    color: var(--foreground-2);
+  }
+  .others .meta {
+    margin-top: 0.6mm;
+    font-size: 7pt;
+  }
+  .others .meta a {
+    margin-left: 2.5mm;
+    font-family: var(--font-sans);
+    font-size: 8pt;
+    font-weight: 600;
+  }
+
+  /* 노트 · 활동 · 자격 */
+  .list li {
+    display: grid;
+    grid-template-columns: 24mm minmax(0, 1fr);
+    gap: 4mm;
+    padding: 1.8mm 0;
+    border-top: 1px solid var(--border);
+  }
+  .list.single li {
+    grid-template-columns: 30mm minmax(0, 1fr);
+  }
+  .list.single.dates li {
+    grid-template-columns: 19mm minmax(0, 1fr);
+  }
+  .list .meta {
+    padding-top: 0.5mm;
+  }
+  .list .title {
+    display: block;
+    font-size: 9.2pt;
+    font-weight: 700;
+  }
+  .doc .list a.title {
+    color: var(--foreground);
+  }
+  .list p {
+    color: var(--foreground-2);
+  }
+  .list .title + p {
+    font-size: 8.2pt;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 8mm;
+  }
+
+  .foot {
+    margin-top: 5mm;
+    padding-top: 2.5mm;
+    border-top: 1px solid var(--border);
+    font-size: 8pt;
+    color: var(--muted);
+  }
+</style>

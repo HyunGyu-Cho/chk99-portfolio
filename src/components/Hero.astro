@@ -1,6 +1,7 @@
 ---
 import { links, site } from "../config/site";
 import { currentProject, roadmap, statusLabel } from "../data/journey";
+import { profile } from "../data/profile";
 
 const currentIndex = roadmap.findIndex((step) => step.status === "in-progress");
 const currentStep = roadmap[currentIndex];
@@ -18,7 +19,7 @@ const currentStep = roadmap[currentIndex];
   <div class="container-page grid items-end gap-12 pb-20 pt-24 md:pb-24 md:pt-32 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
     <div>
       <p class="eyebrow enter mb-7" style="--i: 0">
-        Backend · AI Agent · AX
+        {profile.positioning}
       </p>
 
       <p class="enter mb-3 text-lg font-semibold md:text-xl" style="--i: 1">
@@ -31,13 +32,13 @@ const currentStep = roadmap[currentIndex];
         class="enter-rise text-[clamp(2.4rem,6.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.035em]"
         style="--i: 2"
       >
-        AI를 시스템에<br />
-        믿을 수 있게 연결합니다.
+        {profile.headline.map((line, i) => (
+          <>{i > 0 && <br />}{line}</>
+        ))}
       </h1>
 
       <p class="enter mt-7 max-w-[560px] text-lg leading-[1.7] text-foreground-2 md:text-[19px]" style="--i: 3">
-        LLM과 코드의 책임을 나누고,
-        Guardrail과 평가로 검증하는 백엔드 개발자입니다.
+        {profile.intro}
       </p>
 
       <div class="enter mt-10 flex flex-wrap items-center gap-3" style="--i: 4">
