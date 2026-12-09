@@ -13,7 +13,6 @@ import { currentProject, roadmap } from "../data/journey";
 import { otherProjects } from "../data/otherProjects";
 import { activities } from "../data/activities";
 import { certifications } from "../data/certifications";
-import { formatDate } from "../utils/date";
 
 // PDF 안의 링크는 localhost가 아니라 실제 사이트로 향해야 하므로 절대 주소로 바꿉니다.
 const abs = (href: string) => new URL(href, site.url).href;
@@ -21,16 +20,15 @@ const display = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/
 
 const projects = (await getCollection("projects", ({ data }) => data.featured))
   .sort((a, b) => a.data.order - b.data.order);
-const projectTitle = Object.fromEntries(projects.map(({ id, data }) => [id, data.title]));
 
-// 홈 Notes와 같은 규칙: 고정 노트 우선, 남은 자리는 최신 노트
-const published = await getCollection("notes", ({ data }) => !data.draft);
-const notes = [
-  ...published.filter(({ data }) => data.featured !== undefined)
-    .sort((a, b) => a.data.featured! - b.data.featured!),
-  ...published.filter(({ data }) => data.featured === undefined)
-    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-].slice(0, 3);
+// 2장 구성: 기술 사례를 따로 나열하지 않고 첫 번째 관련 프로젝트 안에 넣어 중복을 없앱니다.
+// (하네스처럼 두 프로젝트에 걸친 사례는 첫 프로젝트에 한 번만 나옵니다.)
+const casesOf = (id: string) => engineeringCases.filter((item) => item.projects[0]?.id === id);
+const caseHref = ({ id, section }: { id: string; section?: string }) =>
+  abs(`/projects/${id}/${section ? `#${section}` : ""}`);
+
+// 기타 프로젝트는 백엔드·FDS와 이어지는 앞의 4개만 싣습니다. 나머지(학습·졸업 프로젝트)는 사이트에만 둡니다.
+const printOthers = otherProjects.slice(0, 4);
 
 const currentStep = roadmap.find((step) => step.status === "in-progress");
 ---
@@ -61,78 +59,61 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
         </ul>
       </header>
 
-      <section class="principles" aria-label="How I work">
+      <ol class="principles" aria-label="How I work">
         {principles.map((item, index) => (
-          <div>
-            <p class="num">{String(index + 1).padStart(2, "0")}</p>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-          </div>
+          <li><span class="num">{String(index + 1).padStart(2, "0")}</span>{item.title}</li>
         ))}
-      </section>
+      </ol>
 
-      <!-- 2. 기술 사례 -->
+      <!-- 2. 대표 프로젝트 (프로젝트 안에 기술 사례) -->
       <section class="block">
-        <h2><span class="eyebrow">Engineering</span>핵심 기술 사례</h2>
-        <ol class="cases">
-          {engineeringCases.map((item) => (
-            <li class="keep">
-              <p class="area">{item.area}</p>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                <p class="refs">
-                  <span>근거</span>
-                  {[item.evidence, ...(item.moreEvidence ?? [])].map((link) => (
-                    <a href={link.href}>{link.label}</a>
-                  ))}
-                  <span>상세</span>
-                  {item.projects.map((p) => (
-                    <a href={abs(`/projects/${p.id}/${p.section ? `#${p.section}` : ""}`)}>{projectTitle[p.id]}</a>
-                  ))}
+        <h2><span class="eyebrow">Projects</span>대표 프로젝트와 핵심 기술 사례</h2>
+        {projects.map(({ id, data }) => (
+          <article class="project">
+            <div class="keep">
+              <div class="project-head">
+                <div>
+                  <p class="eyebrow">{data.category}</p>
+                  <h3>{data.title} <span>— {data.description}</span></h3>
+                </div>
+                <p class="project-links">
+                  <a href={abs(`/projects/${id}/`)}>상세 페이지</a>
+                  <a href={data.github}>GitHub</a>
+                  {data.demo && <a href={data.demo}>시연 영상</a>}
+                  {data.live && <a href={data.live}>서비스</a>}
                 </p>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
 
-      <!-- 3. 프로젝트 -->
-      <section class="block page-break">
-        <h2><span class="eyebrow">Projects</span>대표 프로젝트</h2>
-        {projects.map(({ id, data }) => (
-          <article class="project keep">
-            <div class="project-head">
-              <div>
-                <p class="eyebrow">{data.category}</p>
-                <h3>{data.title} <span>— {data.description}</span></h3>
-              </div>
-              <p class="project-links">
-                <a href={abs(`/projects/${id}/`)}>상세 페이지</a>
-                <a href={data.github}>GitHub</a>
-                {data.demo && <a href={data.demo}>시연 영상</a>}
-                {data.live && <a href={data.live}>서비스</a>}
-              </p>
-            </div>
+              <dl class="facts">
+                <div><dt>유형</dt><dd>{data.projectType}</dd></div>
+                <div><dt>역할</dt><dd>{data.role}</dd></div>
+                <div><dt>기술</dt><dd>{data.technologies.join(" · ")}</dd></div>
+              </dl>
 
-            <dl class="facts">
-              <div><dt>유형</dt><dd>{data.projectType}</dd></div>
-              <div><dt>역할</dt><dd>{data.role}</dd></div>
-              <div><dt>기술</dt><dd>{data.technologies.join(" · ")}</dd></div>
-            </dl>
-
-            <p class="contribution">{data.contribution}</p>
-
-            <div class="project-body">
-              <ul class="highlights">
-                {data.highlights.map((h) => <li>{h}</li>)}
-              </ul>
               <ul class="metrics">
                 {data.metrics.map((m) => (
                   <li><strong>{m.value}</strong><span>{m.label}</span></li>
                 ))}
               </ul>
             </div>
+
+            <ol class="cases">
+              {casesOf(id).map((item) => (
+                <li class="keep">
+                  <p class="area">{item.area}</p>
+                  <div>
+                    <h4><a href={caseHref(item.projects[0])}>{item.title}</a></h4>
+                    <p>{item.description}</p>
+                    <p class="refs">
+                      <span>근거</span>
+                      {[item.evidence, ...(item.moreEvidence ?? [])].map((link) => (
+                        <a href={link.href}>{link.label}</a>
+                      ))}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </article>
         ))}
 
@@ -146,11 +127,11 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
         </div>
       </section>
 
-      <!-- 4. 기타 프로젝트 -->
-      <section class="block page-break">
+      <!-- 3. 기타 프로젝트 -->
+      <section class="block keep">
         <h2><span class="eyebrow">Other Projects</span>기타 프로젝트</h2>
         <ul class="others">
-          {otherProjects.map((item) => (
+          {printOthers.map((item) => (
             <li class="keep">
               <h3>{item.title}</h3>
               <p>{item.description}</p>
@@ -163,22 +144,7 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
         </ul>
       </section>
 
-      <!-- 5. 노트 · 활동 · 자격 -->
-      <section class="block keep">
-        <h2><span class="eyebrow">Notes</span>기술 노트</h2>
-        <ul class="list">
-          {notes.map(({ id, data }) => (
-            <li>
-              <p class="meta">{formatDate(data.publishedAt)} · {data.category.toUpperCase()}</p>
-              <div>
-                <a class="title" href={abs(`/notes/${id}/`)}>{data.title}</a>
-                <p>{data.description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
+      <!-- 4. 활동 · 자격 -->
       <section class="block two-col keep">
         <div>
           <h2><span class="eyebrow">Activities</span>교육 및 활동</h2>
@@ -227,7 +193,7 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
 
   body {
     font-size: 9pt;
-    line-height: 1.55;
+    line-height: 1.5;
     color: var(--foreground);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -283,7 +249,7 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
 
   /* 소개 */
   .intro {
-    padding-bottom: 4mm;
+    padding-bottom: 3mm;
     border-bottom: 1.5px solid var(--foreground);
   }
   .intro .name {
@@ -322,35 +288,28 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
     color: var(--muted);
   }
 
-  /* How I work */
+  /* How I work: 원칙은 제목 한 줄씩 */
   .principles {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6mm;
-    padding: 3.5mm 0;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.6mm 0;
     border-bottom: 1px solid var(--border);
+    font-size: 8.8pt;
+    font-weight: 700;
   }
   .principles .num {
+    margin-right: 1.8mm;
     font-family: var(--font-mono);
     font-size: 7.5pt;
+    font-weight: 500;
     color: var(--accent);
-  }
-  .principles h3 {
-    margin-top: 0.5mm;
-    font-size: 9.4pt;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-  .principles p:last-child {
-    margin-top: 0.6mm;
-    font-size: 8.1pt;
-    line-height: 1.5;
-    color: var(--foreground-2);
   }
 
   /* 섹션 공통 */
   .block {
-    margin-top: 5mm;
+    margin-top: 4mm;
   }
   .block h2 {
     margin-bottom: 2mm;
@@ -362,12 +321,15 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
     margin-bottom: 0.5mm;
   }
 
-  /* 기술 사례 */
+  /* 프로젝트 안의 기술 사례 */
+  .cases {
+    margin-top: 2mm;
+  }
   .cases > li {
     display: grid;
     grid-template-columns: 24mm minmax(0, 1fr);
     gap: 4mm;
-    padding: 1.8mm 0;
+    padding: 1.6mm 0;
     border-top: 1px solid var(--border);
   }
   .cases .area {
@@ -378,9 +340,13 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
     letter-spacing: 0.06em;
     color: var(--accent);
   }
-  .cases h3 {
-    font-size: 9.8pt;
+  .cases h4 {
+    font-size: 9.6pt;
     font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .doc .cases h4 a {
+    color: var(--foreground);
   }
   .cases p {
     color: var(--foreground-2);
@@ -402,17 +368,14 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
   .refs span + a {
     margin-left: -1mm;
   }
-  .refs a + span {
-    margin-left: 2mm;
-  }
 
   /* 대표 프로젝트 */
   .project {
-    padding: 4mm 0;
+    padding-top: 3mm;
     border-top: 1.5px solid var(--foreground);
   }
   .project + .project {
-    margin-top: 2mm;
+    margin-top: 4mm;
   }
   .project-head {
     display: flex;
@@ -422,7 +385,7 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
   }
   .project h3 {
     margin-top: 0.5mm;
-    font-size: 14pt;
+    font-size: 13pt;
     font-weight: 800;
   }
   .project h3 span {
@@ -441,7 +404,7 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr);
     gap: 1mm 6mm;
-    margin-top: 2.5mm;
+    margin-top: 2mm;
     font-size: 8.4pt;
   }
   .facts div {
@@ -454,35 +417,11 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
     line-height: 1.9;
     color: var(--muted);
   }
-  .contribution {
-    margin-top: 2mm;
-    color: var(--foreground-2);
-  }
-  .project-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 6mm;
-    margin-top: 2.5mm;
-  }
-  .highlights li {
-    position: relative;
-    padding-left: 3.5mm;
-  }
-  .highlights li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.72em;
-    width: 1.6mm;
-    height: 1px;
-    background: var(--accent);
-  }
-  .highlights li + li {
-    margin-top: 0.8mm;
-  }
   .metrics {
     display: grid;
-    gap: 1.6mm;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4mm;
+    margin-top: 2.2mm;
   }
   .metrics li {
     padding-left: 3mm;
@@ -496,8 +435,8 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
   }
   .metrics span {
     display: block;
-    font-size: 7.8pt;
-    line-height: 1.45;
+    font-size: 7.6pt;
+    line-height: 1.4;
     color: var(--muted);
   }
   .building {
@@ -545,7 +484,7 @@ const currentStep = roadmap.find((step) => step.status === "in-progress");
     font-weight: 600;
   }
 
-  /* 노트 · 활동 · 자격 */
+  /* 활동 · 자격 */
   .list li {
     display: grid;
     grid-template-columns: 24mm minmax(0, 1fr);
